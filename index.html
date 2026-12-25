@@ -38,8 +38,8 @@ html,body{margin:0;padding:0;}
 :root{
   --bg:#f7f2e7; --bg2:#efe7d5; --card:#fffdf7; --card2:#f6f1e4;
   --green:#14513c; --green2:#1d6a4f; --green-soft:#e5efe7;
-  --gold:#c9a227; --gold-soft:#efe0b8;
-  --text:#1b2b25; --dim:#7d8b83; --line:#e7dfcd;
+  --gold:#8a6a12; --gold-soft:#efe0b8;
+  --text:#1b2b25; --dim:#5d6b64; --line:#e7dfcd;
   --shadow:0 6px 18px rgba(20,81,60,.08);
   --shadow-sm:0 2px 8px rgba(20,81,60,.06);
   --danger:#b4442f; --accent:#14513c; --accent-ink:#ffffff; --pearl-a:#ffffff; --pearl-b:#eef2ea; --pearl-c:#d7e0d6; --bead-a:#3f9a76; --bead-b:#1d6a4f; --bead-c:#134635;
@@ -442,8 +442,8 @@ body:has(.sheet.open) .toast{top:calc(14px + env(safe-area-inset-top))!important
 body[data-design="b"][data-mode="light"]{
   --bg:#f7f2e7; --bg2:#efe7d5; --card:#fffdf7; --card2:#f6f1e4;
   --green:#14513c; --green2:#1d6a4f; --green-soft:#e8f0e9;
-  --gold:#c9a227; --gold-soft:#efe0b8;
-  --text:#1b2b25; --dim:#7d8b83; --line:#e7dfcd;
+  --gold:#8a6a12; --gold-soft:#efe0b8;
+  --text:#1b2b25; --dim:#5d6b64; --line:#e7dfcd;
   --accent:#14513c; --accent-ink:#ffffff;
   --pearl-a:#ffffff; --pearl-b:#f3ecda; --pearl-c:#ded4bd;
   --bead-a:#3f9a76; --bead-b:#1d6a4f; --bead-c:#134635;
@@ -549,6 +549,20 @@ body[data-design="b"] .exitbtn.yes{background:var(--gold);color:#17251f;border-c
 .credit{margin:24px 0 8px;padding-top:16px;border-top:1px solid var(--line);text-align:center;}
 .credit-line{display:inline-block;font-size:11.5px;font-weight:700;color:var(--green);text-decoration:none;direction:ltr;letter-spacing:.2px;}
 .credit-ar{font-size:13.5px;font-weight:800;color:var(--gold);margin-top:7px;}
+.ptb{min-width:42px;min-height:42px;font-size:19px;border-radius:12px;}
+.ptrow .ptb{margin-right:6px;}
+.ptnote{font-size:10.5px;color:var(--dim);margin-right:8px;}
+.ptrow.sun .ptt{color:var(--dim);font-weight:600;}
+.sw-state{font-size:11px;font-weight:700;color:var(--dim);margin-right:8px;}
+.sw-state.on{color:var(--green);}
+body[data-fs="2"] .dhikr{font-size:24px;}
+body[data-fs="3"] .dhikr{font-size:27px;}
+body[data-fs="2"] .row-item .rt{font-size:15px;}
+body[data-fs="3"] .row-item .rt{font-size:16.5px;}
+.nightbtn{width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;color:var(--green);flex:0 0 auto;}
+.nightbtn svg{width:19px;height:19px;}
+body[data-mode="dark"] .nightbtn{color:var(--gold);}
 .btn.off,.btn:disabled{opacity:.55;box-shadow:none;cursor:default;}
 .verline{display:flex;align-items:center;justify-content:center;gap:6px;font-size:10.5px;color:var(--dim);
   margin:18px 0 6px;letter-spacing:.2px;opacity:.85;}
@@ -838,6 +852,9 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
       <div class="hd-name">يومك مبارك</div>
       <div class="hd-date" id="hdDate">…</div>
     </div>
+    <button class="nightbtn" id="nightBtn" type="button" aria-label="الوضع الليلي">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+    </button>
     <button class="hd-bell" id="bellBtn" aria-label="الإعدادات">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16v-4.5a6 6 0 1 0-12 0V16l-1.6 2.2h15.2z"/><path d="M9.6 20.4a2.6 2.6 0 0 0 4.8 0"/></svg>
       <i></i>
@@ -1158,6 +1175,14 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
     </div>
     <div class="hint" id="instSetHint">بتفتح من غير شريط المتصفح وبتشتغل من غير نت.</div>
 
+    <div class="h2">حجم خط الأذكار</div>
+    <div class="chips3" id="fsSeg">
+      <button data-fs="1" class="on">عادي</button>
+      <button data-fs="2">كبير</button>
+      <button data-fs="3">أكبر</button>
+    </div>
+    <div class="hint">بيكبّر نص الذكر في الشاشة اللي بتفتح لما تضغط عليه.</div>
+
     <div class="h2">الاهتزاز</div>
     <div class="setrow">
       <div class="lbl">اهتزاز مع كل تسبيحة</div>
@@ -1183,6 +1208,7 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
     </div>
     <div class="setrow">
       <div class="lbl">تذكير الصباح شغال</div>
+      <span class="sw-state" id="msState">مقفول</span>
       <button class="switch" id="msOn" aria-label="تذكير الصباح"><i></i></button>
     </div>
     <div class="setrow">
@@ -1191,6 +1217,7 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
     </div>
     <div class="setrow">
       <div class="lbl">تذكير المساء شغال</div>
+      <span class="sw-state" id="meState">مقفول</span>
       <button class="switch" id="meOn" aria-label="تذكير المساء"><i></i></button>
     </div>
     <div class="hint">التنبيه بيظهر والتطبيق مفتوح أو في الخلفية. لو قافله خالص، هيظهر أول ما تفتحه.</div>
@@ -1257,11 +1284,20 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
       <button class="mini-btn" id="ptLocBtn">استخدم موقعي</button>
     </div>
     <div class="hint" id="ptLocNote">لو رفضت إذن الموقع، بنحسب على المدينة اللي تختارها.</div>
+    <div class="searchwrap" style="margin-top:6px">
+      <svg class="sic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+      <input id="citySearch" type="text" inputmode="search" autocomplete="off" placeholder="ابحث عن مدينة">
+    </div>
     <div class="chips3" id="citySeg"></div>
 
     <div class="h2">المواقيت النهاردة</div>
     <div class="ptlist" id="ptList"></div>
     <div class="hint" id="ptSrc"></div>
+    <div class="hint" id="ptMethod"></div>
+    <div class="setrow" style="margin-top:6px">
+      <div class="lbl" id="ptAdjSum">مفيش فروق، المواقيت زي المصدر بالظبط.</div>
+      <button class="mini-btn" id="ptAdjReset" type="button">تصفير الفروق</button>
+    </div>
     <div class="hint">تقدر تقدّم أو تأخّر كل صلاة دقيقة بدقيقة بالأزرار جنب الوقت، لو مواقيت الأوقاف عندك مختلفة.</div>
 
     <div class="h2">تنبيه قبل الأذان</div>
@@ -1382,7 +1418,12 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
       <button data-q="all" class="on">كل السور</button>
       <button data-q="saved">المحفوظة <span id="savedCount">٠</span></button>
     </div>
+    <div class="searchwrap" style="margin:2px 0 4px">
+      <svg class="sic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+      <input id="sSearch" type="text" inputmode="search" autocomplete="off" placeholder="ابحث باسم السورة أو رقمها">
+    </div>
     <div class="sgrid" id="sgrid"></div>
+    <div class="hint" id="sEmpty" style="display:none">مفيش سورة بالاسم ده</div>
     <input type="file" id="impInput" accept="audio/*" multiple style="display:none">
 <div class="reclist" id="savedList" style="display:none"></div>
     <div class="qnote">الصوت من mp3quran.net · السور المحفوظة بتشتغل من غير نت · الأذكار والعداد أوفلاين</div>
@@ -1467,7 +1508,7 @@ var S = {
   target:33, count:0, section:"hm", dhikr:{},
   theme:"cream", custom:[], log:{}, range:"week", goal:100,
   dhikrName:"سبحان الله", view:"home",
-  design:"a", mode:"light", vibOn:true, fav:{}, hijri:0, tpl:-1, pending:[], vcat:"all", hspeed:"normal", rstream:"light", post:{}, postP:null,
+  design:"a", mode:"light", vibOn:true, fav:{}, hijri:0, tpl:-1, pending:[], vcat:"all", hspeed:"normal", rstream:"light", post:{}, postP:null, fs:1,
   reminder:{on:false, time:"06:30", last:""}, qpos:null
 };
 try{
@@ -1499,6 +1540,7 @@ if(!S.lastRem || typeof S.lastRem !== "object") S.lastRem = {};
 if(typeof S.vcat !== "string") S.vcat = "all";
 if(S.hspeed !== "slow" && S.hspeed !== "fast") S.hspeed = "normal";
 if(S.rstream !== "official" && S.rstream !== "light") S.rstream = "light";
+if(S.fs !== 1 && S.fs !== 2 && S.fs !== 3) S.fs = 1;
 if(!S.post || typeof S.post !== "object") S.post = {};
 if(S.postP === undefined) S.postP = null;
 if(S.qpos !== null && typeof S.qpos !== "object") S.qpos = null;
@@ -2100,6 +2142,22 @@ $("rangeSeg").addEventListener("click", function(e){
   S.range = b.getAttribute("data-r"); vib(8); renderStats(); save();
 });
 
+/* ---------- item 7: font size, night toggle ---------- */
+function applyFs(){
+  document.body.setAttribute("data-fs", String(S.fs || 1));
+  var bs = document.querySelectorAll("#fsSeg button");
+  for(var i = 0; i < bs.length; i++) bs[i].classList.toggle("on", parseInt(bs[i].getAttribute("data-fs"), 10) === (S.fs || 1));
+}
+if($("fsSeg")) $("fsSeg").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-fs]"); if(!b) return;
+  S.fs = parseInt(b.getAttribute("data-fs"), 10) || 1; save(); applyFs(); vib(8);
+});
+if($("nightBtn")) $("nightBtn").addEventListener("click", function(){
+  S.mode = (S.mode === "dark") ? "light" : "dark";
+  save(); applyTheme(); vib(10);
+  toast(S.mode === "dark" ? "الوضع الليلي شغال" : "الوضع النهاري");
+});
+
 /* ---------- settings ---------- */
 function renderCustom(){
   var box = $("customList");
@@ -2124,7 +2182,14 @@ function delCustom(id){
   if(S.section === "custom" && !S.custom.length) S.section = "morning";
   save(); renderCustom(); buildTabs(); buildDhikrChips(); renderList(); render(); vib(20);
 }
+function paintSwitchStates(){
+  var a = $("msState"), b = $("meState");
+  if(a){ a.textContent = S.mset.mOn ? "شغال" : "مقفول"; a.classList.toggle("on", !!S.mset.mOn); }
+  if(b){ b.textContent = S.mset.eOn ? "شغال" : "مقفول"; b.classList.toggle("on", !!S.mset.eOn); }
+}
 function renderSettings(){
+  try{ applyFs(); }catch(e){}
+  try{ paintSwitchStates(); }catch(e){}
   if($("msTime")) $("msTime").value = S.mset.mTime || "06:30";
   if($("meTime")) $("meTime").value = S.mset.eTime || "18:00";
   if($("msOn")) $("msOn").classList.toggle("on", !!S.mset.mOn);
@@ -2147,6 +2212,7 @@ $("modeSeg").addEventListener("click", function(e){
   S.mode = b.getAttribute("data-md"); vib(8); applyTheme(); save();
 });
 $("msOn").addEventListener("click", function(){
+  setTimeout(function(){ try{ paintSwitchStates(); }catch(e){} }, 0);
   S.mset.mOn = !S.mset.mOn;
   if(S.mset.mOn) askNotify();
   this.classList.toggle("on", S.mset.mOn);
@@ -2157,6 +2223,7 @@ $("msTime").addEventListener("change", function(){
   S.lastRem = {}; save();
 });
 $("meOn").addEventListener("click", function(){
+  setTimeout(function(){ try{ paintSwitchStates(); }catch(e){} }, 0);
   S.mset.eOn = !S.mset.eOn;
   if(S.mset.eOn) askNotify();
   this.classList.toggle("on", S.mset.eOn);
@@ -3082,7 +3149,7 @@ paintRadio();
 /* installable app: the worker keeps the shell on the phone, and every new build takes over on the next
    open with one reload. The script URL carries the build id, so a CDN-cached copy of sw.js (which can
    lag ten minutes behind) is never the file the browser compares against. */
-var BUILD_ID = "2026-12-25-1320";
+var BUILD_ID = "2026-12-25-1410";
 /* the same string drives the worker URL and the version line in Settings, so they can never disagree */
 (function(){
   var el = $("verNum");
@@ -3607,8 +3674,7 @@ function renderRecList(){
 function openRecSheet(){
   $('recSearch').value = '';
   renderRecList();
-  $('recSheet').classList.add('open');
-  setTimeout(function(){ try{ $('recSearch').focus(); }catch(e){} }, 300);
+  $('recSheet').classList.add('open');   /* no autofocus: the keyboard stays down until he taps the field */
 }
 $('recSel').addEventListener('click', openRecSheet);
 $('closeRec').addEventListener('click', function(){ $('recSheet').classList.remove('open'); });
@@ -3633,6 +3699,23 @@ $('recList').addEventListener('click', function(e){
   }
   $('recSheet').classList.remove('open');
 });
+function filterSurahs(q){
+  q = (q || "").trim();
+  var items = document.querySelectorAll("#sgrid .sitem");
+  var nq = q.replace(/[٠-٩]/g, function(d){ return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); });
+  var num = parseInt(nq, 10);
+  var hits = 0;
+  for(var i = 0; i < items.length; i++){
+    var n = parseInt(items[i].getAttribute("data-n"), 10);
+    var name = SURAHS[n-1].n;
+    var show = !q || name.indexOf(q) >= 0 || (num && num === n);
+    items[i].style.display = show ? "" : "none";
+    if(show) hits++;
+  }
+  var e = $("sEmpty");
+  if(e) e.style.display = hits ? "none" : "";
+}
+$("sSearch").addEventListener("input", function(){ filterSurahs(this.value); });
 $("sgrid").addEventListener("click", function(e){
   var dl = e.target.closest("button[data-dl]");
   if(dl){ downloadSurah(parseInt(dl.getAttribute("data-dl"), 10)); return; }
@@ -3935,7 +4018,7 @@ function nextPrayer(){
 }
 function applyAladhan(t, d){
   function m(s){ var p = String(s).split(":"); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10); }
-  PT.api = { fajr:m(t.Fajr), dhuhr:m(t.Dhuhr), asr:m(t.Asr), maghrib:m(t.Maghrib), isha:m(t.Isha) };
+  PT.api = { fajr:m(t.Fajr), sunrise:m(t.Sunrise), dhuhr:m(t.Dhuhr), asr:m(t.Asr), maghrib:m(t.Maghrib), isha:m(t.Isha) };
   PT.apiAt = Date.now(); PT.apiDate = dateKeyLocal(d);
   var diff = 0;
   if(PT.offline){ for(var i = 0; i < PKEYS.length; i++){ var k = PKEYS[i]; diff = Math.max(diff, Math.abs(PT.offline[k] - PT.api[k])); } }
@@ -3959,7 +4042,7 @@ function fetchAladhan(){
     if(!j || !j.data || !j.data.timings) throw new Error("bad");
     var t = j.data.timings;
     applyAladhan(t, d);
-    S.alad = { key:key, t:{ Fajr:t.Fajr, Dhuhr:t.Dhuhr, Asr:t.Asr, Maghrib:t.Maghrib, Isha:t.Isha } };
+    S.alad = { key:key, t:{ Fajr:t.Fajr, Sunrise:t.Sunrise, Dhuhr:t.Dhuhr, Asr:t.Asr, Maghrib:t.Maghrib, Isha:t.Isha } };
     save();
     return PT.api;
   }).catch(function(){
@@ -3982,11 +4065,23 @@ function renderPrayer(){
   if(box){
     box.innerHTML = "";
     var n = nextPrayer();
+    var friday = new Date().getDay() === 5;
+    function addSunrise(){
+      var sr = (PT.api && PT.api.sunrise != null) ? PT.api.sunrise : (PT.offline ? PT.offline.sunrise : null);
+      if(sr == null) return;
+      var row = document.createElement("div"); row.className = "ptrow sun";
+      var nm = document.createElement("span"); nm.className = "ptn"; nm.textContent = "الشروق";
+      var tm = document.createElement("span"); tm.className = "ptt"; tm.textContent = fmtHM(sr);
+      var note = document.createElement("span"); note.className = "ptnote"; note.textContent = "مش صلاة";
+      row.appendChild(nm); row.appendChild(tm); row.appendChild(note);
+      box.appendChild(row);
+    }
     for(var i = 0; i < PKEYS.length; i++){
       (function(k){
         var row = document.createElement("div");
         row.className = "ptrow" + (n && n.key === k ? " next" : "");
-        var nm = document.createElement("span"); nm.className = "ptn"; nm.textContent = PNAMES[k];
+        var nm = document.createElement("span"); nm.className = "ptn";
+        nm.textContent = (k === "dhuhr" && friday) ? "الجمعة" : PNAMES[k];
         var tm = document.createElement("span"); tm.className = "ptt";
         var v = prayerMinutes(k);
         tm.textContent = v == null ? "—" : fmtHM(v);
@@ -3998,8 +4093,23 @@ function renderPrayer(){
         plus.addEventListener("click", function(e){ e.stopPropagation(); bumpAdj(k, 1); });
         row.appendChild(nm); row.appendChild(tm); row.appendChild(minus); row.appendChild(plus);
         box.appendChild(row);
+        if(k === "fajr") addSunrise();
       })(PKEYS[i]);
     }
+  }
+  var sumEl = $("ptAdjSum");
+  if(sumEl){
+    var total = 0, any = 0;
+    for(var ak in (S.padj || {})){ if(S.padj[ak]){ total += S.padj[ak]; any++; } }
+    sumEl.textContent = any
+      ? ("فروق مظبوطة على " + arCount(any, "صلاة واحدة", "صلاتين", "صلوات", "صلاة") + " · صافي " + (total > 0 ? "+" : (total < 0 ? "−" : "")) + ar(Math.abs(total)) + " دقيقة")
+      : "مفيش فروق، المواقيت زي المصدر بالظبط.";
+    var rb = $("ptAdjReset");
+    if(rb) rb.disabled = !any;
+  }
+  var mEl = $("ptMethod");
+  if(mEl){
+    mEl.textContent = "طريقة الحساب: الهيئة المصرية العامة للمسح (method 5 عند Aladhan) · " + (PT.src === "api" ? "المواقيت من الخدمة" : "محسوبة داخل التطبيق");
   }
   var srcEl = $("ptSrc");
   if(srcEl){
@@ -4021,6 +4131,10 @@ function renderPrayer(){
     var bs = before.querySelectorAll("button");
     for(var j = 0; j < bs.length; j++){ bs[j].classList.toggle("on", parseInt(bs[j].getAttribute("data-b"), 10) === (S.pbefore || 10)); }
   }
+}
+function resetAdj(){
+  S.padj = {}; save(); renderPrayer(); vib(12);
+  toast("اتصفّرت الفروق، المواقيت رجعت زي المصدر");
 }
 function bumpAdj(k, delta){
   if(!S.padj) S.padj = {};
@@ -4208,14 +4322,23 @@ function askNotify(){
 /* ---------- prayer + adhkar wiring ---------- */
 function buildCityChips(){
   var box = $("citySeg"); if(!box) return;
+  var q = ($("citySearch") && $("citySearch").value || "").trim();
   box.innerHTML = "";
+  var shown = 0;
   CITIES.forEach(function(c){
+    if(q && c[0].indexOf(q) < 0) return;      /* typing in the search box narrows the list */
+    shown++;
     var b = document.createElement("button");
     b.type = "button"; b.textContent = c[0];
     if((S.city || "القاهرة") === c[0]) b.className = "on";
     b.addEventListener("click", function(){ pickCity(c[0]); buildCityChips(); vib(6); });
     box.appendChild(b);
   });
+  if(!shown){
+    var e = document.createElement("div"); e.className = "hint";
+    e.textContent = "مفيش مدينة بالاسم ده في القايمة.";
+    box.appendChild(e);
+  }
 }
 function openPrayer(){
   renderPrayer(); buildCityChips();
@@ -4314,7 +4437,7 @@ function qibListen(){
   if(!QIB.raf) QIB.raf = requestAnimationFrame(qibLoop);
   QIB.waited = setTimeout(function(){
     if(!QIB.got) qibFallback("none");
-  }, 1600);
+  }, 3000);
 }
 function qibOnAbs(e){ qibOrient(e, true); }
 function qibOnRel(e){ qibOrient(e, false); }
@@ -4344,6 +4467,8 @@ function qibStart(){
 }
 $("closeQibla").addEventListener("click", function(){ qibStop(); $("qiblaSheet").classList.remove("open"); });
 $("prayerCard").addEventListener("click", function(){ vib(6); openPrayer(); });
+if($("ptAdjReset")) $("ptAdjReset").addEventListener("click", function(){ if(!this.disabled) resetAdj(); });
+if($("citySearch")) $("citySearch").addEventListener("input", function(){ try{ buildCityChips(); }catch(e){} });
 $("closePrayer").addEventListener("click", function(){ $("prayerSheet").classList.remove("open"); });
 $("ptLocBtn").addEventListener("click", function(){ vib(6); useMyLocation(); });
 $("ptRemOn").addEventListener("click", function(){
