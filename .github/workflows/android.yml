@@ -1,0 +1,81 @@
+name: build-apk
+on:
+  push:
+    paths:
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Create Capacitor wrapper
+        run: |
+          mkdir -p apk/www
+          printf '%s' '{"name":"tasbih-wrapper","version":"1.0.0","private":true,"dependencies":{"@capacitor/core":"^7.0.0","@capacitor/cli":"^7.0.0","@capacitor/android":"^7.0.0","@capacitor/app":"^7.0.0"}}' > apk/package.json
+          printf '%s' '{"appId":"online.ideaeg.tasbih","appName":"\u0633\u0628\u062d\u0629","webDir":"www","server":{"url":"https://karimtaha22.github.io/IDEA-EG/","androidScheme":"https"}}' > apk/capacitor.config.json
+          printf '%s' '<!doctype html><html><body></body></html>' > apk/www/index.html
+      - name: Install dependencies
+        working-directory: apk
+        run: npm install
+      - name: Add Android platform
+        working-directory: apk
+        run: npx cap add android
+      - name: Native back button handler
+        run: |
+          F=apk/android/app/src/main/java/online/ideaeg/tasbih/MainActivity.java
+          mkdir -p apk/android/app/src/main/java/online/ideaeg/tasbih
+          cat > $F <<'JAVA'
+          package online.ideaeg.tasbih;
+
+          import android.app.AlertDialog;
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+            @Override
+            public void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+            }
+
+            @Override
+            public void onBackPressed() {
+              if (bridge != null && bridge.getWebView() != null && bridge.getWebView().canGoBack()) {
+                bridge.getWebView().goBack();
+                return;
+              }
+              new AlertDialog.Builder(this)
+                .setMessage("هل تريد الخروج؟")
+                .setPositiveButton("نعم", (d, w) -> finish())
+                .setNegativeButton("لا", null)
+                .show();
+            }
+          }
+          JAVA
+      - name: Launcher icon
+        run: |
+          for d in apk/android/app/src/main/res/mipmap-*; do
+            if [ -d "$d" ]; then cp icon-512.png "$d/ic_launcher.png"; cp icon-512.png "$d/ic_launcher_round.png"; fi
+          done
+          rm -f apk/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml apk/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml || true
+      - name: Build debug APK
+        working-directory: apk/android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace
+      - name: Publish APK to dist
+        run: |
+          mkdir -p dist
+          cp apk/android/app/build/outputs/apk/debug/app-debug.apk dist/tasbih-debug.apk
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add dist/tasbih-debug.apk
+          git commit -m "Build debug APK" || echo "nothing to commit"
+          git push
