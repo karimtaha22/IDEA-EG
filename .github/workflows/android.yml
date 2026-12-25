@@ -30,7 +30,18 @@ jobs:
       - name: Add Android platform
         working-directory: apk
         run: npx cap add android
-      - name: Native back button handler
+      - name: Add vibration permission
+        run: |
+          python3 - <<'PY'
+          import re
+          p = "apk/android/app/src/main/AndroidManifest.xml"
+          s = open(p, encoding="utf-8").read()
+          if "android.permission.VIBRATE" not in s:
+              s = re.sub(r"(<manifest[^>]*>)", r"\1\n    <uses-permission android:name=\"android.permission.VIBRATE\"/>", s, count=1)
+              open(p, "w", encoding="utf-8").write(s)
+          PY
+          grep -c 'android.permission.VIBRATE' apk/android/app/src/main/AndroidManifest.xml
+      - name: Native back button and buzz bridge
         run: |
           F=apk/android/app/src/main/java/online/ideaeg/tasbih/MainActivity.java
           mkdir -p apk/android/app/src/main/java/online/ideaeg/tasbih
@@ -38,13 +49,21 @@ jobs:
           package online.ideaeg.tasbih;
 
           import android.app.AlertDialog;
+          import android.content.Context;
+          import android.os.Build;
           import android.os.Bundle;
+          import android.os.VibrationEffect;
+          import android.os.Vibrator;
+          import android.webkit.JavascriptInterface;
           import com.getcapacitor.BridgeActivity;
 
           public class MainActivity extends BridgeActivity {
             @Override
             public void onCreate(Bundle savedInstanceState) {
               super.onCreate(savedInstanceState);
+              if (bridge != null && bridge.getWebView() != null) {
+                bridge.getWebView().addJavascriptInterface(new BuzzBridge(this), "AndroidBuzz");
+              }
             }
 
             @Override
@@ -58,6 +77,26 @@ jobs:
                 .setPositiveButton("نعم", (d, w) -> finish())
                 .setNegativeButton("لا", null)
                 .show();
+            }
+
+            public static class BuzzBridge {
+              private final Context ctx;
+              BuzzBridge(Context c) { this.ctx = c; }
+
+              @JavascriptInterface
+              public void vibrate(int ms) {
+                try {
+                  Vibrator v = (Vibrator) ctx.getSystemService(Context.VIBRATOR_SERVICE);
+                  if (v == null || !v.hasVibrator()) return;
+                  int d = ms > 0 ? ms : 40;
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    v.vibrate(VibrationEffect.createOneShot(d, VibrationEffect.DEFAULT_AMPLITUDE));
+                  } else {
+                    v.vibrate(d);
+                  }
+                } catch (Throwable t) {
+                }
+              }
             }
           }
           JAVA
