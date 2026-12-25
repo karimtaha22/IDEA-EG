@@ -30,7 +30,7 @@ jobs:
       - name: Add Android platform
         working-directory: apk
         run: npx cap add android
-      - name: Add vibration permission
+      - name: Patch AndroidManifest
         run: |
           python3 - <<'PY'
           import re
@@ -38,35 +38,118 @@ jobs:
           p = "apk/android/app/src/main/AndroidManifest.xml"
           s = open(p, encoding="utf-8").read()
           if "android.permission.VIBRATE" not in s:
-              line = "\n    <uses-permission android:name='android.permission.VIBRATE'/>"
-              s = re.sub(r"(<manifest[^>]*>)", lambda m: m.group(1) + line, s, count=1)
-              open(p, "w", encoding="utf-8").write(s)
+              perms = ""
+              for name in ["VIBRATE", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "POST_NOTIFICATIONS", "WAKE_LOCK"]:
+                  perms += "\n    <uses-permission android:name='android.permission.%s'/>" % name
+              s = re.sub(r"(<manifest[^>]*>)", lambda m: m.group(1) + perms, s, count=1)
+          if ".RadioService" not in s:
+              svc = "\n        <service android:name='.RadioService' android:exported='false' android:foregroundServiceType='mediaPlayback'/>\n    "
+              s = s.replace("</application>", svc + "</application>", 1)
+          open(p, "w", encoding="utf-8").write(s)
           ET.parse(p)
-          print("manifest parses with VIBRATE:", "android.permission.VIBRATE" in open(p, encoding="utf-8").read())
+          t = open(p, encoding="utf-8").read()
+          print("VIBRATE:", "android.permission.VIBRATE" in t, "| FGS:", "FOREGROUND_SERVICE" in t, "| service:", ".RadioService" in t)
           PY
-      - name: Native back button and buzz bridge
+      - name: Write MainActivity
         run: |
           F=apk/android/app/src/main/java/online/ideaeg/tasbih/MainActivity.java
           mkdir -p apk/android/app/src/main/java/online/ideaeg/tasbih
           cat > $F <<'JAVA'
           package online.ideaeg.tasbih;
 
+          import android.Manifest;
           import android.app.AlertDialog;
           import android.content.Context;
+          import android.content.Intent;
           import android.os.Build;
           import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
           import android.os.VibrationEffect;
           import android.os.Vibrator;
           import android.webkit.JavascriptInterface;
+          import android.webkit.WebView;
           import com.getcapacitor.BridgeActivity;
 
           public class MainActivity extends BridgeActivity {
+            private final Handler handler = new Handler(Looper.getMainLooper());
+
+            private static final String SHIM =
+              "(function(){if(window.__tasbihBgHooked){return;}window.__tasbihBgHooked=true;" +
+              "var isRadio=function(u){u=u||'';return /webvideocore|zeno\\.fm|surfernetwork/i.test(u);};" +
+              "var op=HTMLMediaElement.prototype.play;" +
+              "HTMLMediaElement.prototype.play=function(){var r=op.apply(this,arguments);try{if(this.tagName==='AUDIO'&&isRadio(this.src)&&window.AndroidRadio){window.AndroidRadio.start(this.src||'');}}catch(e){}return r;};" +
+              "var opz=HTMLMediaElement.prototype.pause;" +
+              "HTMLMediaElement.prototype.pause=function(){try{if(this.tagName==='AUDIO'&&isRadio(this.src)&&window.AndroidRadio){window.AndroidRadio.stop();}}catch(e){}return opz.apply(this,arguments);};" +
+              "document.addEventListener('playing',function(e){try{var t=e.target;if(t&&t.tagName==='AUDIO'&&isRadio(t.src)&&window.AndroidRadio){window.AndroidRadio.start(t.src||'');}}catch(x){}},true);" +
+              "document.addEventListener('pause',function(e){try{var t=e.target;if(t&&t.tagName==='AUDIO'&&isRadio(t.src)&&window.AndroidRadio){window.AndroidRadio.stop();}}catch(x){}},true);" +
+              "})();";
+
             @Override
             public void onCreate(Bundle savedInstanceState) {
               super.onCreate(savedInstanceState);
-              if (bridge != null && bridge.getWebView() != null) {
-                bridge.getWebView().addJavascriptInterface(new BuzzBridge(this), "AndroidBuzz");
+              WebView wv = bridge != null ? bridge.getWebView() : null;
+              if (wv != null) {
+                wv.addJavascriptInterface(new BuzzBridge(this), "AndroidBuzz");
+                wv.addJavascriptInterface(new RadioBridge(this), "AndroidRadio");
               }
+              RadioService.stopCallback = new Runnable() {
+                @Override
+                public void run() {
+                  try {
+                    if (bridge != null && bridge.getWebView() != null) {
+                      bridge.getWebView().evaluateJavascript("try{document.querySelectorAll('audio').forEach(function(a){a.pause();});}catch(e){}", null);
+                    }
+                  } catch (Throwable t) {
+                  }
+                }
+              };
+              if (Build.VERSION.SDK_INT >= 33) {
+                try {
+                  requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 41);
+                } catch (Throwable t) {
+                }
+              }
+              injectShim();
+            }
+
+            private void injectShim() {
+              int[] delays = new int[]{600, 1800, 4000, 8000};
+              for (int i = 0; i < delays.length; i++) {
+                handler.postDelayed(new Runnable() {
+                  @Override
+                  public void run() {
+                    try {
+                      if (bridge != null && bridge.getWebView() != null) {
+                        bridge.getWebView().evaluateJavascript(SHIM, null);
+                      }
+                    } catch (Throwable t) {
+                    }
+                  }
+                }, delays[i]);
+              }
+            }
+
+            @Override
+            public void onResume() {
+              super.onResume();
+              injectShim();
+            }
+
+            @Override
+            public void onPause() {
+              if (!RadioService.running) {
+                super.onPause();
+              }
+            }
+
+            @Override
+            public void onDestroy() {
+              try {
+                stopService(new Intent(this, RadioService.class));
+              } catch (Throwable t) {
+              }
+              super.onDestroy();
             }
 
             @Override
@@ -101,8 +184,126 @@ jobs:
                 }
               }
             }
+
+            public static class RadioBridge {
+              private final Context ctx;
+              RadioBridge(Context c) { this.ctx = c; }
+
+              @JavascriptInterface
+              public void start(String url) {
+                try {
+                  Intent i = new Intent(ctx, RadioService.class);
+                  if (Build.VERSION.SDK_INT >= 26) {
+                    ctx.startForegroundService(i);
+                  } else {
+                    ctx.startService(i);
+                  }
+                } catch (Throwable t) {
+                }
+              }
+
+              @JavascriptInterface
+              public void stop() {
+                try {
+                  ctx.stopService(new Intent(ctx, RadioService.class));
+                } catch (Throwable t) {
+                }
+              }
+            }
           }
           JAVA
+      - name: Write RadioService
+        run: |
+          F=apk/android/app/src/main/java/online/ideaeg/tasbih/RadioService.java
+          cat > $F <<'JAVAS'
+          package online.ideaeg.tasbih;
+
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.app.Service;
+          import android.content.Intent;
+          import android.media.session.MediaSession;
+          import android.os.Build;
+          import android.os.IBinder;
+
+          public class RadioService extends Service {
+            public static volatile boolean running = false;
+            public static Runnable stopCallback = null;
+            private static final String CH = "tasbih_radio";
+            private MediaSession session = null;
+
+            @Override
+            public void onCreate() {
+              super.onCreate();
+              if (Build.VERSION.SDK_INT >= 26) {
+                try {
+                  NotificationChannel c = new NotificationChannel(CH, "البث", NotificationManager.IMPORTANCE_LOW);
+                  NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                  if (nm != null) nm.createNotificationChannel(c);
+                } catch (Throwable t) {
+                }
+              }
+            }
+
+            @Override
+            public int onStartCommand(Intent intent, int flags, int startId) {
+              if (intent != null && "STOP".equals(intent.getAction())) {
+                Runnable r = stopCallback;
+                if (r != null) {
+                  try { r.run(); } catch (Throwable t) { }
+                }
+                stopSelf();
+                return START_NOT_STICKY;
+              }
+              try {
+                startForeground(101, buildNotification());
+                running = true;
+              } catch (Throwable t) {
+              }
+              return START_STICKY;
+            }
+
+            private Notification buildNotification() {
+              if (session == null) {
+                session = new MediaSession(this, "tasbih");
+                session.setActive(true);
+              }
+              PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+              PendingIntent stop = PendingIntent.getService(this, 1, new Intent(this, RadioService.class).setAction("STOP"), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+              Notification.Builder b;
+              if (Build.VERSION.SDK_INT >= 26) {
+                b = new Notification.Builder(this, CH);
+              } else {
+                b = new Notification.Builder(this);
+              }
+              b.setContentTitle("سبحة").setContentText("البث شغال").setSmallIcon(android.R.drawable.ic_media_play)
+                .setContentIntent(open).setOngoing(true)
+                .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_pause, "إيقاف", stop).build());
+              if (Build.VERSION.SDK_INT >= 21 && session != null) {
+                b.setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()));
+              }
+              return b.build();
+            }
+
+            @Override
+            public void onDestroy() {
+              running = false;
+              try {
+                if (session != null) { session.release(); session = null; }
+              } catch (Throwable t) {
+              }
+              try { stopForeground(true); } catch (Throwable t) { }
+              super.onDestroy();
+            }
+
+            @Override
+            public IBinder onBind(Intent intent) {
+              return null;
+            }
+          }
+          JAVAS
       - name: Launcher icon
         run: |
           for d in apk/android/app/src/main/res/mipmap-*; do
