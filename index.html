@@ -476,31 +476,28 @@ body[data-design="b"] .stage{overflow:hidden;}
 .hmarq-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;}
 .hmarq-lab{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;color:var(--gold);}
 .hmarq-h .hdot{width:6px;height:6px;border-radius:50%;background:var(--gold);opacity:.9;flex:0 0 auto;}
-.hspd{display:flex;gap:3px;background:var(--bg2);border-radius:999px;padding:3px;flex:0 0 auto;}
-.hspd button{border:0;background:transparent;font-family:inherit;font-size:10.5px;font-weight:700;
-  color:var(--dim);padding:4px 9px;border-radius:999px;line-height:1.1;}
-.hspd button.on{background:var(--green);color:#fff;}
-.hcard .hmarq-win{position:static;height:auto;overflow:visible;padding:2px 0 0;}
-.hcard .hmarq-t{position:static;white-space:normal;transform:none!important;line-height:1.95;font-size:15px;display:block;}
+/* the hadith line scrolls slowly and loops with no jump; the source line under it never moves */
+.hmarq-win{position:relative;height:36px;overflow:hidden;padding:0;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);}
+.hmarq-track{display:flex;flex-direction:row;align-items:center;gap:0;width:max-content;
+  transform:translateX(0);will-change:transform;}
+.hmarq-t{white-space:nowrap;line-height:36px;font-size:15px;display:block;flex:0 0 auto;}
+.hmarq-t::after{content:"\2022";display:inline-block;margin:0 44px;color:var(--gold);opacity:.75;
+  font-size:15px;line-height:1;vertical-align:middle;}
 .src-line{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);
   font-size:11px;color:var(--dim);line-height:1.7;}
 .hsrc-line{margin-top:8px;font-size:11.5px;font-weight:700;color:var(--gold);letter-spacing:.2px;}
 .hnext{border:0;background:var(--bg2);color:var(--green);font-family:inherit;font-size:11.5px;font-weight:800;
   border-radius:999px;padding:7px 12px;cursor:pointer;}
 body[data-mode="dark"] .hnext{background:rgba(255,255,255,.08);color:var(--gold);}
-.hmarq-win{position:relative;height:46px;overflow:hidden;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
-  mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);}
-.hmarq-t{position:absolute;top:0;right:0;white-space:nowrap;will-change:transform;
-  font-family:"Noto Naskh Arabic","Traditional Arabic",serif;font-size:18px;line-height:46px;color:var(--green);}
+.hmarq-t{font-family:"Noto Naskh Arabic","Traditional Arabic",serif;color:var(--green);}
 .hmarq-t .hsrc{font-family:system-ui,sans-serif;font-size:12.5px;font-weight:700;color:var(--gold);}
 .hmarq-t .hsep{color:var(--gold);opacity:.7;padding:0 8px;}
 body[data-design="b"] .hmarq{background:linear-gradient(160deg,var(--card),var(--card2));border-color:var(--line);}
 body[data-design="b"] .hmarq-t{color:var(--text);}
 body[data-design="b"] .hmarq-t .hsrc{color:var(--gold);}
-body[data-design="b"] .hspd{background:rgba(0,0,0,.18);}
-body[data-design="b"] .hspd button.on{background:var(--gold);color:#17251f;}
-.radio-wrap{display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;min-height:100%;padding:16px 4px 26px;}
+body[data-design="b"] body[data-design="b"] .radio-wrap{display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;min-height:100%;padding:16px 4px 26px;}
 .radio-wrap > .hmarq,.radio-wrap > .hmarq-top,.radio-wrap > .rdata{flex:1 0 100%;max-width:100%;}
 .rcard{width:100%;background:var(--card);border-radius:26px;box-shadow:var(--shadow);padding:24px 18px 18px;text-align:center;}
 .rart{position:relative;width:118px;height:118px;margin:0 auto 16px;border-radius:50%;background:var(--green-soft);
@@ -1009,7 +1006,7 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
         <button class="hnext" id="hNext" type="button">حديث تاني ›</button>
       </div>
       <div class="hmarq hcard" id="hmarq">
-        <div class="hmarq-win" id="hmarqWin"><span class="hmarq-t" id="hmarqT"></span></div>
+        <div class="hmarq-win" id="hmarqWin"><div class="hmarq-track" id="hmarqTrack"><span class="hmarq-t" id="hmarqT"></span><span class="hmarq-t hmarq-copy" id="hmarqT2" aria-hidden="true"></span></div></div>
         <div class="hsrc-line" id="hSrcLine"></div>
       </div>
       <div class="rdata" id="rData" aria-live="polite"></div>
@@ -2991,7 +2988,6 @@ function radioAudio(){
   return a;
 }
 function paintRadio(){
-  try{ hmPlay(RADIO.on); }catch(e){}
   try{ paintRSeg(); }catch(e){}
   var rb = $("rRelay");
   if(rb){ rb.textContent = radioWhich() === "light" ? "النسخة الأخف" : "البث الرسمي"; }
@@ -3050,47 +3046,38 @@ function radioStop(){
   try{ if(navigator.mediaSession) navigator.mediaSession.playbackState = "paused"; }catch(e){}
 }
 var HADITH = [{"n": 9, "t": "الإِيمَانُ بِضْعٌ وَسِتُّونَ شُعْبَةً، وَالْحَيَاءُ شُعْبَةٌ مِنَ الإِيمَانِ", "r": "أبو هريرة"}, {"n": 13, "t": "لا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ", "r": "أنس بن مالك"}, {"n": 38, "t": "مَنْ صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ", "r": "أبو هريرة"}, {"n": 1417, "t": "اتَّقُوا النَّارَ وَلَوْ بِشِقِّ تَمْرَةٍ", "r": "عدي بن حاتم"}, {"n": 1901, "t": "مَنْ قَامَ لَيْلَةَ الْقَدْرِ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ، وَمَنْ صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ", "r": "أبو هريرة"}, {"n": 2442, "t": "الْمُسْلِمُ أَخُو الْمُسْلِمِ، لاَ يَظْلِمُهُ وَلاَ يُسْلِمُهُ، وَمَنْ كَانَ فِي حَاجَةِ أَخِيهِ كَانَ اللَّهُ فِي حَاجَتِهِ", "r": "عبد الله بن عمر"}, {"n": 2446, "t": "الْمُؤْمِنُ لِلْمُؤْمِنِ كَالْبُنْيَانِ يَشُدُّ بَعْضُهُ بَعْضًا", "r": "أبو موسى الأشعري"}, {"n": 5027, "t": "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ", "r": "عثمان بن عفان"}, {"n": 5353, "t": "السَّاعِي عَلَى الأَرْمَلَةِ وَالْمِسْكِينِ كَالْمُجَاهِدِ فِي سَبِيلِ اللَّهِ، أَوِ الْقَائِمِ اللَّيْلَ الصَّائِمِ النَّهَارَ", "r": "أبو هريرة"}, {"n": 6021, "t": "كُلُّ مَعْرُوفٍ صَدَقَةٌ", "r": "جابر بن عبد الله"}, {"n": 6475, "t": "مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا، أَوْ لِيَصْمُتْ", "r": "أبو هريرة"}, {"n": 6484, "t": "الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ، وَالْمُهَاجِرُ مَنْ هَجَرَ مَا نَهَى اللَّهُ عَنْهُ", "r": "عبد الله بن عمرو"}, {"n": 6682, "t": "كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ", "r": "أبو هريرة"}, {"n": 7376, "t": "لاَ يَرْحَمُ اللَّهُ مَنْ لاَ يَرْحَمُ النَّاسَ", "r": "جرير بن عبد الله"}];
-var HM_SPEED = { slow:19, normal:34, fast:58 };
-var HM = { i:-1, x:0, tw:0, w:0, raf:0, last:0, on:false, speed: HM_SPEED[S.hspeed] || 34 };
-function paintHSpd(){
-  var box = $("hSpd"); if(!box) return;
-  var bs = box.querySelectorAll("button");
-  for(var i = 0; i < bs.length; i++){
-    bs[i].classList.toggle("on", bs[i].getAttribute("data-s") === (S.hspeed || "normal"));
-  }
-}
-(function(){
-  var box = $("hSpd"); if(!box) return;
-  box.addEventListener("click", function(e){
-    var b = e.target.closest("button[data-s]"); if(!b) return;
-    var k = b.getAttribute("data-s");
-    if(HM_SPEED[k] === undefined || S.hspeed === k) return;
-    S.hspeed = k; HM.speed = HM_SPEED[k]; save(); paintHSpd(); vib(6);
-  });
-})();
+/* the hadith text scrolls slowly and loops with no jump; the source line under it is fixed */
+var HM = { i:-1, x:0, w:0, raf:0, last:0, on:false, speed:22 };
+function hmEls(){ return { win:$("hmarqWin"), track:$("hmarqTrack"), t:$("hmarqT"), t2:$("hmarqT2") }; }
 if($("hNext")) $("hNext").addEventListener("click", function(){ hmNext(); vib(6); });
-function hmEls(){ return { win: $("hmarqWin"), t: $("hmarqT") }; }
 function hmRender(i){
   var e = hmEls(); if(!e.t) return;
   var h = HADITH[i % HADITH.length];
-  e.t.textContent = h.t;                       /* the card stands still: nothing scrolls past him */
-  e.t.style.transform = "none";
+  e.t.textContent = h.t;
+  if(e.t2) e.t2.textContent = h.t;
   var src = $("hSrcLine");
   if(src){
-    src.textContent = "رواه " + (h.r || "—") + " · صحيح البخاري · حديث " + ar(h.n);
+    src.textContent = "\u0631\u0648\u0627\u0647 " + (h.r || "\u2014") + " \u00b7 \u0635\u062d\u064a\u062d \u0627\u0644\u0628\u062e\u0627\u0631\u064a \u00b7 \u062d\u062f\u064a\u062b " + ar(h.n);
   }
+  HM.x = 0; HM.w = 0;
+  if(e.track) e.track.style.transform = "translateX(0px)";
 }
 function hmNext(){ HM.i = (HM.i + 1) % HADITH.length; hmRender(HM.i); }
+function hmMeasure(){
+  var e = hmEls(); if(!e.t) return;
+  /* one copy plus its separator: the second copy starts exactly this far along */
+  HM.w = e.t.getBoundingClientRect().width;
+}
 function hmTick(ts){
-  HM.on = false;                                /* the moving strip is gone */
   if(!HM.on){ HM.raf = 0; return; }
   if(!HM.last) HM.last = ts;
-  var dt = Math.min(80, ts - HM.last);
+  var dt = Math.min(64, ts - HM.last);
   HM.last = ts;
+  if(!HM.w) hmMeasure();
   HM.x += HM.speed * dt / 1000;
+  if(HM.w && HM.x >= HM.w) HM.x -= HM.w;
   var e = hmEls();
-  if(e.t) e.t.style.transform = "translateX(" + HM.x + "px)";
-  if(HM.x > HM.tw + 40){ hmNext(); }
+  if(e.track) e.track.style.transform = "translateX(" + HM.x.toFixed(2) + "px)";
   HM.raf = requestAnimationFrame(hmTick);
 }
 function hmPlay(on){
@@ -3106,17 +3093,10 @@ function hmPlay(on){
   }
 }
 function hmInit(){
-  paintHSpd();
-  var e = hmEls();
-  if(!e.t || !e.win) return;
   if(HM.i < 0) hmNext();
-  if(!HM.tw) hmRender(HM.i < 0 ? 0 : HM.i);
+  hmPlay($("viewRadio") && $("viewRadio").classList.contains("on"));
 }
-window.addEventListener("resize", function(){
-  var e = hmEls();
-  if(!e.win || HM.i < 0) return;
-  HM.w = e.win.clientWidth;
-});
+window.addEventListener("resize", function(){ HM.w = 0; });
 $("radioPlay").addEventListener("click", function(){ if(RADIO.on) radioStop(); else radioPlay(); });
 (function(){
   var box = $("rSeg"); if(!box) return;
@@ -3149,7 +3129,7 @@ paintRadio();
 /* installable app: the worker keeps the shell on the phone, and every new build takes over on the next
    open with one reload. The script URL carries the build id, so a CDN-cached copy of sw.js (which can
    lag ten minutes behind) is never the file the browser compares against. */
-var BUILD_ID = "2026-12-25-1410";
+var BUILD_ID = "2026-12-25-1420";
 /* the same string drives the worker URL and the version line in Settings, so they can never disagree */
 (function(){
   var el = $("verNum");
@@ -3829,6 +3809,7 @@ function showView(v){
   var bs = $("nav").querySelectorAll("button");
   for(var i=0;i<bs.length;i++){ bs[i].classList.toggle("on", bs[i].getAttribute("data-v") === v); }
   save();
+  try{ hmPlay(v === "radio"); }catch(e){}
 }
 function openTarget(){
   $("goalInput").value = S.goal || 100;
