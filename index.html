@@ -538,6 +538,10 @@ body[data-design="b"] .exitbtn.yes{background:var(--gold);color:#17251f;border-c
 .credit{margin:24px 0 8px;padding-top:16px;border-top:1px solid var(--line);text-align:center;}
 .credit-line{display:inline-block;font-size:11.5px;font-weight:700;color:var(--green);text-decoration:none;direction:ltr;letter-spacing:.2px;}
 .credit-ar{font-size:13.5px;font-weight:800;color:var(--gold);margin-top:7px;}
+.verline{display:flex;align-items:center;justify-content:center;gap:6px;font-size:10.5px;color:var(--dim);
+  margin:18px 0 6px;letter-spacing:.2px;opacity:.85;}
+.verline b{font-weight:600;}
+.verline span{direction:ltr;unicode-bidi:embed;font-variant-numeric:tabular-nums;}
 body[data-design="b"] .credit-line{color:var(--gold);}
 .rdata span{font-size:11px;font-weight:700;color:#8a6a1f;background:rgba(201,162,74,.16);border:1px solid var(--gold-soft);border-radius:999px;padding:4px 11px;}
 body[data-design="b"] .rseg{background:rgba(0,0,0,.18);}
@@ -1211,6 +1215,7 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
       <div class="credit-ar">صدقة جارية نسألكم الدعاء</div>
     </div>
     <button class="btn ghost" id="addCustomBtn">أضف ذكر</button>
+    <div class="verline"><b>الإصدار</b><span id="verNum"></span></div>
   </div>
 </div>
 
@@ -3026,7 +3031,12 @@ paintRadio();
 /* installable app: the worker keeps the shell on the phone, and every new build takes over on the next
    open with one reload. The script URL carries the build id, so a CDN-cached copy of sw.js (which can
    lag ten minutes behind) is never the file the browser compares against. */
-var BUILD_ID = "2026-12-25-0725";
+var BUILD_ID = "2026-12-25-0730";
+/* the same string drives the worker URL and the version line in Settings, so they can never disagree */
+(function(){
+  var el = $("verNum");
+  if(el) el.textContent = BUILD_ID;
+})();
 if("serviceWorker" in navigator && /^https?:/.test(location.protocol)){
   var swHadController = !!navigator.serviceWorker.controller;
   var swReloaded = false, swDone = false;
