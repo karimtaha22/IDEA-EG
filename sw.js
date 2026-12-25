@@ -1,5 +1,5 @@
 /* سبحة — offline shell. Bump CACHE on every build so a returning visitor gets the new app. */
-var CACHE = "tasbih-2026-12-25-0615";
+var CACHE = "tasbih-2026-12-25-0620";
 var ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 self.addEventListener("install", function(e){
