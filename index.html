@@ -4141,6 +4141,10 @@ function backStep(){
 window.addEventListener("popstate", function(){ backStep(); });
 window.addEventListener("pageshow", function(){ if(!BACK.exiting) ensureGuard(); });
 window.addEventListener("focus", function(){ if(!BACK.exiting) ensureGuard(); });
+/* anything he touches re-arms the guard, so a back press never finds an empty stack */
+["pointerdown","touchstart","keydown","click"].forEach(function(evt){
+  document.addEventListener(evt, function(){ if(!BACK.exiting) ensureGuard(); }, true);
+});
 document.addEventListener("visibilitychange", function(){ if(!document.hidden && !BACK.exiting) ensureGuard(); });
 /* any sheet opening or closing can consume history in a standalone window: keep the guard fresh */
 try{
