@@ -11,11 +11,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="سبحة">
-<meta name="description" content="سبحة وأذكار ومواقيت الصلاة والقبلة والقرآن الكريم">
-<meta property="og:title" content="سبحة — أذكار ومواقيت الصلاة والقرآن">
-<meta property="og:description" content="سبحة إلكترونية، أذكار الصباح والمساء من حصن المسلم، مواقيت الصلاة والقبلة، والقرآن الكريم كامل بصوت مشاهير القراء.">
-<meta property="og:site_name" content="سبحة">
+<meta name="apple-mobile-web-app-title" content="الباقيات الصالحات">
+<meta name="description" content="الباقيات الصالحات — أذكار ومواقيت الصلاة والقبلة والقرآن الكريم">
+<meta property="og:title" content="الباقيات الصالحات — أذكار ومواقيت الصلاة والقرآن">
+<meta property="og:description" content="الباقيات الصالحات: سبحة إلكترونية، أذكار الصباح والمساء من حصن المسلم، مواقيت الصلاة والقبلة، والقرآن الكريم كامل بصوت مشاهير القراء.">
+<meta property="og:site_name" content="الباقيات الصالحات">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tasbih.ideaeg.online/">
 <meta property="og:locale" content="ar_EG">
@@ -23,15 +23,15 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="سبحة — أذكار ومواقيت الصلاة والقرآن">
+<meta property="og:image:alt" content="الباقيات الصالحات — أذكار ومواقيت الصلاة والقرآن">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="سبحة — أذكار ومواقيت الصلاة والقرآن">
-<meta name="twitter:description" content="سبحة إلكترونية، أذكار الصباح والمساء من حصن المسلم، مواقيت الصلاة والقبلة، والقرآن الكريم كامل بصوت مشاهير القراء.">
+<meta name="twitter:title" content="الباقيات الصالحات — أذكار ومواقيت الصلاة والقرآن">
+<meta name="twitter:description" content="الباقيات الصالحات: سبحة إلكترونية، أذكار الصباح والمساء من حصن المسلم، مواقيت الصلاة والقبلة، والقرآن الكريم كامل بصوت مشاهير القراء.">
 <meta name="twitter:image" content="https://tasbih.ideaeg.online/og-1200x630.png">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<title>سبحة</title>
+<title>الباقيات الصالحات</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{margin:0;padding:0;}
@@ -1140,7 +1140,7 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
 
     <div class="h2">تثبيت التطبيق</div>
     <div class="setrow">
-      <div class="lbl" id="instSetLbl">ثبّت السبحة كتطبيق على شاشتك</div>
+      <div class="lbl" id="instSetLbl">ثبّت الباقيات الصالحات كتطبيق على شاشتك</div>
       <button class="mini-btn" id="instSetBtn" type="button">تثبيت</button>
     </div>
     <div class="hint" id="instSetHint">بتفتح من غير شريط المتصفح وبتشتغل من غير نت.</div>
@@ -1272,7 +1272,7 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
 
 <div class="instbar" id="instBar">
   <div class="ibmain">
-    <div class="ibt" id="instTitle">ثبّت السبحة كتطبيق</div>
+    <div class="ibt" id="instTitle">ثبّت الباقيات الصالحات كتطبيق</div>
     <div class="ibs" id="instSub">بتفتح من غير شريط المتصفح وبتشتغل من غير نت.</div>
   </div>
   <div class="ibbtns">
@@ -1296,7 +1296,7 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
 <div class="exitdlg" id="exitDlg">
   <div class="exitcard">
     <div class="exitt">هل تريد الخروج؟</div>
-    <div class="exits">السبحة هتقف لحد ما تفتحها تاني.</div>
+    <div class="exits">الباقيات الصالحات هتقف لحد ما تفتحها تاني.</div>
     <div class="exitbtns">
       <button class="exitbtn no" id="exitNo">لا</button>
       <button class="exitbtn yes" id="exitYes">نعم</button>
@@ -2175,7 +2175,7 @@ function fireReminder(){
   vib([20,50,20]);
   try{
     if(window.Notification && Notification.permission === "granted"){
-      new Notification("سبحة", { body:"وقت وردك" });
+      new Notification("الباقيات الصالحات", { body:"وقت وردك" });
     }
   }catch(e){}
 }
@@ -2270,7 +2270,7 @@ function makeCard(){
   x.fillStyle = "#14513c";
   x.font = "500 36px system-ui, sans-serif";
   x.textAlign = "center";
-  x.fillText("سبحة", W/2, H-160);
+  x.fillText("الباقيات الصالحات", W/2, H-160);
   return cv;
 }
 function shareImage(){
@@ -2634,7 +2634,7 @@ function playFile(rec, keepQueue){
   a.src = u; QR.saved = true;
   try{
     if(navigator.mediaSession && typeof MediaMetadata !== "undefined"){
-      navigator.mediaSession.metadata = new MediaMetadata({ title: rec.name, artist: "ملف من الموبايل", album: "سبحة" });
+      navigator.mediaSession.metadata = new MediaMetadata({ title: rec.name, artist: "ملف من الموبايل", album: "الباقيات الصالحات" });
       navigator.mediaSession.playbackState = "playing";
     }
   }catch(e){}
@@ -2882,7 +2882,7 @@ function setRadioSession(){
   try{
     if(!navigator.mediaSession || typeof MediaMetadata === "undefined") return;
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: "إذاعة القرآن الكريم من القاهرة", artist: "بث مباشر", album: "سبحة"
+      title: "إذاعة القرآن الكريم من القاهرة", artist: "بث مباشر", album: "الباقيات الصالحات"
     });
     navigator.mediaSession.setActionHandler("play", function(){ radioPlay(); });
     navigator.mediaSession.setActionHandler("pause", function(){ radioStop(); });
@@ -3026,7 +3026,7 @@ paintRadio();
 /* installable app: the worker keeps the shell on the phone, and every new build takes over on the next
    open with one reload. The script URL carries the build id, so a CDN-cached copy of sw.js (which can
    lag ten minutes behind) is never the file the browser compares against. */
-var BUILD_ID = "2026-12-25-0710";
+var BUILD_ID = "2026-12-25-0715";
 if("serviceWorker" in navigator && /^https?:/.test(location.protocol)){
   var swHadController = !!navigator.serviceWorker.controller;
   var swReloaded = false, swDone = false;
@@ -4102,13 +4102,13 @@ function checkReminders(){
     lastRemKey.m = dk; saveLastRem();
     bannerText.textContent = "وقت أذكار الصباح";
     banner.classList.add("show");
-    vib([20, 50, 20]); notify("سبحة", "وقت أذكار الصباح");
+    vib([20, 50, 20]); notify("الباقيات الصالحات", "وقت أذكار الصباح");
   }
   if(S.mset && S.mset.eOn && hm === S.mset.eTime && lastRemKey.e !== dk){
     lastRemKey.e = dk; saveLastRem();
     bannerText.textContent = "وقت أذكار المساء";
     banner.classList.add("show");
-    vib([20, 50, 20]); notify("سبحة", "وقت أذكار المساء");
+    vib([20, 50, 20]); notify("الباقيات الصالحات", "وقت أذكار المساء");
   }
   if(S.premOn){
     var n = nextPrayer();
@@ -4121,7 +4121,7 @@ function checkReminders(){
         lastRemKey.p = key; saveLastRem();
         bannerText.textContent = "باقي " + ar(lead) + " دقيقة على " + PNAMES[n.key];
         banner.classList.add("show");
-        vib([30, 70, 30]); notify("سبحة", "باقي " + lead + " دقيقة على أذان " + PNAMES[n.key]);
+        vib([30, 70, 30]); notify("الباقيات الصالحات", "باقي " + lead + " دقيقة على أذان " + PNAMES[n.key]);
       }
     }
   }
@@ -4460,12 +4460,12 @@ function instShow(kind){
   INST.shown = true;
   var t = $("instTitle"), s = $("instSub"), go = $("instGo");
   if(kind === "prompt" && INST.ev){
-    if(t) t.textContent = "ثبّت السبحة كتطبيق";
+    if(t) t.textContent = "ثبّت الباقيات الصالحات كتطبيق";
     if(s) s.textContent = "بتفتح من غير شريط المتصفح وبتشتغل من غير نت.";
     if(go) go.style.display = "";
   }else{
     /* no install event from the browser: say exactly what this browser asks for */
-    if(t) t.textContent = "ثبّت السبحة على شاشتك";
+    if(t) t.textContent = "ثبّت الباقيات الصالحات على شاشتك";
     if(s) s.textContent = instHowTo();
     if(go) go.style.display = "none";
   }
@@ -4529,7 +4529,7 @@ function paintInstSet(){
     return;
   }
   btn.style.display = "";
-  lbl.textContent = "ثبّت السبحة كتطبيق على شاشتك";
+  lbl.textContent = "ثبّت الباقيات الصالحات كتطبيق على شاشتك";
   hint.textContent = INST.ev ? "بتفتح من غير شريط المتصفح وبتشتغل من غير نت." : instBrowserHint();
 }
 if($("instSetBtn")){
@@ -4583,7 +4583,7 @@ function drawReport(period){
   g.direction = "rtl"; g.textAlign = "right";
   g.fillStyle = "#14513c";
   g.font = "bold 62px system-ui, sans-serif";
-  g.fillText("سبحة", W - 90, 150);
+  g.fillText("الباقيات الصالحات", W - 90, 150);
   g.fillStyle = "#c9a227";
   g.font = "bold 40px system-ui, sans-serif";
   var per = period === "year" ? "سنة" : (period === "month" ? "شهر" : "أسبوع");
@@ -4675,7 +4675,7 @@ $("giftBtn").addEventListener("click", function(){
   var out = $("giftOut");
   if(out){ out.style.display = ""; out.textContent = link; }
   if(navigator.share){
-    navigator.share({ title:"سبحة", text:"خد أذكاري وإعداداتي على السبحة:", url:link }).catch(function(){});
+    navigator.share({ title:"الباقيات الصالحات", text:"خد أذكاري وإعداداتي على الباقيات الصالحات:", url:link }).catch(function(){});
     return;
   }
   try{
