@@ -1458,7 +1458,7 @@ var S = {
   target:33, count:0, section:"hm", dhikr:{},
   theme:"cream", custom:[], log:{}, range:"week", goal:100,
   dhikrName:"سبحان الله", view:"home",
-  design:"a", mode:"light", vibOn:true, fav:{}, hijri:0, tpl:-1, pending:[], vcat:"all", hspeed:"normal", rstream:"official", post:{}, postP:null,
+  design:"a", mode:"light", vibOn:true, fav:{}, hijri:0, tpl:-1, pending:[], vcat:"all", hspeed:"normal", rstream:"light", post:{}, postP:null,
   reminder:{on:false, time:"06:30", last:""}, qpos:null
 };
 try{
@@ -1489,7 +1489,7 @@ if(typeof S.premOn !== "boolean") S.premOn = false;
 if(!S.lastRem || typeof S.lastRem !== "object") S.lastRem = {};
 if(typeof S.vcat !== "string") S.vcat = "all";
 if(S.hspeed !== "slow" && S.hspeed !== "fast") S.hspeed = "normal";
-if(S.rstream !== "light") S.rstream = "official";
+if(S.rstream !== "official" && S.rstream !== "light") S.rstream = "light";
 if(!S.post || typeof S.post !== "object") S.post = {};
 if(S.postP === undefined) S.postP = null;
 if(S.qpos !== null && typeof S.qpos !== "object") S.qpos = null;
@@ -2809,6 +2809,16 @@ var RDATA = {
   official: "البث الرسمي: حوالي ١٦٠ ميجا في الساعة",
   light: "النسخة الأخف: حوالي ٣٨ ميجا في الساعة"
 };
+/* Chrome on a desktop cannot play an HLS .m3u8 in an audio element at all; Android Chrome can.
+   The default source follows what the browser can actually play, so the button is never a dead one. */
+var HLS_OK = (function(){
+  try{
+    var a = document.createElement("audio");
+    if(!a.canPlayType) return false;
+    return !!(a.canPlayType("application/vnd.apple.mpegurl") || a.canPlayType("application/x-mpegURL"));
+  }catch(e){ return false; }
+})();
+if(!HLS_OK && S.rstream === "official"){ S.rstream = "light"; save(); }
 function radioWhich(){ return (RADIO.fallback || S.rstream === "light") ? "light" : "official"; }
 function radioURL(){ return radioWhich() === "light" ? RADIO_LIGHT : RADIO_OFFICIAL; }
 function radioDataLine(which){
@@ -2833,7 +2843,7 @@ function radioClearWatch(){
 }
 /* if the official stream will not start, drop to the lighter one for this session (his choice is kept) */
 function radioUseLight(why){
-  if(RADIO.fallback || S.rstream === "light"){ RADIO.on = false; paintRadio(); return; }
+  if(RADIO.fallback || S.rstream === "light"){ RADIO.on = false; RADIO.busy = false; paintRadio(); return; }
   RADIO.fallback = true;
   paintRadio();
   if(why) toast("بنشغّل النسخة الأخف: البث الرسمي مش بيفتح دلوقتي");
@@ -2850,14 +2860,14 @@ function radioAudio(){
   a.style.display = "none";
   try{ document.body.appendChild(a); }catch(e){}
   a.addEventListener("playing", function(){
-    radioClearWatch(); RADIO.on = true; paintRadio(); setRadioSession();
+    radioClearWatch(); RADIO.on = true; RADIO.busy = false; paintRadio(); setRadioSession();
     radioDataLine(radioWhich());
   });
   a.addEventListener("pause", function(){ RADIO.on = false; paintRadio(); });
   a.addEventListener("error", function(){
     radioClearWatch();
     if(!RADIO.fallback && S.rstream !== "light"){ radioUseLight(true); return; }
-    RADIO.on = false; paintRadio();
+    RADIO.on = false; RADIO.busy = false; paintRadio();
     toast("البث مش شغال دلوقتي، جرّب تاني بعد شوية");
   });
   /* a live stream should never end; if it does, reconnect once instead of going silent */
@@ -2877,7 +2887,7 @@ function paintRadio(){
   var b = $("radioPlay"), l = $("rLabel"), lv = $("rLive"), ic = $("rIcon");
   if(!b) return;
   b.classList.toggle("on", RADIO.on);
-  if(l) l.textContent = RADIO.on ? "إيقاف الإذاعة" : "تشغيل الإذاعة";
+  if(l) l.textContent = RADIO.on ? "إيقاف الإذاعة" : (RADIO.busy ? "بنشغّل…" : "تشغيل الإذاعة");
   if(ic) ic.innerHTML = RADIO.on
     ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.2"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6L19 12z"/></svg>';
@@ -2900,15 +2910,15 @@ function setRadioSession(){
 function radioPlay(quiet){
   stopQuran();
   var a = radioAudio();
-  RADIO.on = true;
-  RADIO.url = RADIO.fallback ? RADIO_RELAY : radioURL();
+  RADIO.on = false; RADIO.busy = true;      /* only the "playing" event turns this on */
+  RADIO.url = radioURL();
   paintRadio();
   if(a.src !== RADIO.url){ a.src = RADIO.url; }
   var wasFallback = RADIO.fallback;
   var p = a.play();
   if(p && p.catch) p.catch(function(){
     if(!RADIO.fallback && S.rstream !== "light"){ radioUseLight(true); return; }
-    RADIO.on = false; paintRadio();
+    RADIO.on = false; RADIO.busy = false; paintRadio();
     if(!quiet) toast("المتصفح رفض التشغيل، اضغط تاني");
   });
   radioClearWatch();
@@ -3007,6 +3017,7 @@ $("radioPlay").addEventListener("click", function(){ if(RADIO.on) radioStop(); e
     var b = e.target.closest("button[data-st]"); if(!b) return;
     var v = b.getAttribute("data-st");
     if(v !== "light") v = "official";
+    if(v === "official" && !HLS_OK){ toast("المتصفح ده مش بيشغّل البث الرسمي، استخدم «أخف»"); return; }
     if((S.rstream || "official") === v) return;
     S.rstream = v; save(); paintRSeg(); paintRadio(); vib(6);
     RADIO.fallback = false;
@@ -3031,7 +3042,7 @@ paintRadio();
 /* installable app: the worker keeps the shell on the phone, and every new build takes over on the next
    open with one reload. The script URL carries the build id, so a CDN-cached copy of sw.js (which can
    lag ten minutes behind) is never the file the browser compares against. */
-var BUILD_ID = "2026-12-25-0730";
+var BUILD_ID = "2026-12-25-0740";
 /* the same string drives the worker URL and the version line in Settings, so they can never disagree */
 (function(){
   var el = $("verNum");
@@ -4800,6 +4811,7 @@ function backPush(){
 }
 /* the guard can be consumed (a standalone window has almost no history), so put it back */
 function ensureGuard(){
+  if(BACK.exiting) return;
   try{
     if(!(history.state && history.state.tasbih)) backPush();
     if(!(history.state && history.state.tasbih)) backPush();
@@ -4854,12 +4866,14 @@ try{
 $("exitNo").addEventListener("click", function(){ hideExit(); vib(8); ensureGuard(); });
 $("exitYes").addEventListener("click", function(){
   hideExit();
-  BACK.exiting = true;
-  try{ window.close(); }catch(e){}
+  BACK.exiting = true;                 /* the guard never comes back in this page */
+  var steps = BACK.guard || 1;
+  try{ window.close(); }catch(e){}     /* works when the app runs as an installed window */
+  setTimeout(function(){ try{ history.go(-steps); }catch(e){} }, 60);
+  /* if there was nowhere to go back to, leave explicitly instead of pretending */
   setTimeout(function(){
-    try{ history.go(-(history.length || 1)); }catch(e){}
-    setTimeout(function(){ BACK.exiting = false; }, 500);
-  }, 160);
+    try{ if(!document.hidden) location.replace("about:blank"); }catch(e){}
+  }, 900);
 });
 ensureGuard();
 try{ giftCheck(); }catch(e){}
