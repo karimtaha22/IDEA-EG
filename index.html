@@ -483,6 +483,15 @@ body[data-design="b"] .hspd button.on{background:var(--gold);color:#17251f;}
 .rseg button.on{background:var(--green);color:#fff;}
 .rdata{height:26px;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .35s;pointer-events:none;}
 .rdata.show{opacity:1;}
+.exitdlg{position:fixed;inset:0;z-index:90;background:rgba(12,30,24,.45);display:none;align-items:center;justify-content:center;padding:24px;}
+.exitdlg.show{display:flex;}
+.exitcard{width:100%;max-width:320px;background:var(--card);border-radius:22px;padding:22px 18px 16px;text-align:center;box-shadow:var(--shadow);}
+.exitt{font-size:17px;font-weight:800;color:var(--text);}
+.exits{font-size:12px;color:var(--dim);margin-top:6px;line-height:1.7;}
+.exitbtns{display:flex;gap:10px;margin-top:16px;}
+.exitbtn{flex:1;font-family:inherit;font-size:14px;font-weight:800;border-radius:14px;padding:12px 0;cursor:pointer;border:1px solid var(--line);background:var(--bg2);color:var(--text);}
+.exitbtn.yes{background:var(--green);color:#fff;border-color:var(--green);}
+body[data-design="b"] .exitbtn.yes{background:var(--gold);color:#17251f;border-color:var(--gold);}
 .credit{margin:24px 0 8px;padding-top:16px;border-top:1px solid var(--line);text-align:center;}
 .credit-line{display:inline-block;font-size:11.5px;font-weight:700;color:var(--green);text-decoration:none;direction:ltr;letter-spacing:.2px;}
 .credit-ar{font-size:13.5px;font-weight:800;color:var(--gold);margin-top:7px;}
@@ -543,6 +552,24 @@ body[data-design="b"][data-mode="light"] .mini-btn{background:var(--green);color
 .svitem .svplay svg{width:16px;height:16px;display:block;}
 .svitem .svdel{width:32px;height:32px;border-radius:10px;background:var(--bg2);color:var(--danger);
   display:grid;place-items:center;flex:0 0 auto;font-size:14px;}
+.svbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;position:sticky;top:0;z-index:5;background:var(--bg);padding:4px 0 8px;}
+.svbar .svb{border:1px solid var(--line);background:var(--card);color:var(--text);font-family:inherit;font-size:11.5px;font-weight:700;
+  border-radius:999px;padding:7px 12px;cursor:pointer;}
+.svbar .svb.on{background:var(--green);color:#fff;border-color:var(--green);}
+.svbar .svb.danger{color:var(--danger);border-color:rgba(210,75,58,.35);}
+.svbar .svb.go{background:var(--green);color:#fff;border-color:var(--green);}
+.svbar .svb:disabled{opacity:.45;}
+.svbar .svcount{font-size:11px;color:var(--dim);margin-inline-start:auto;font-weight:700;}
+.svgroup{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;color:var(--gold);margin:10px 2px 2px;}
+.svgroup i{flex:1;height:1px;background:var(--line);display:block;}
+.svitem .svsel{width:26px;height:26px;border-radius:9px;border:1.6px solid var(--line);background:var(--card);flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;color:transparent;}
+.svitem .svsel.on{background:var(--green);border-color:var(--green);color:#fff;}
+.svitem .svsel svg{width:15px;height:15px;display:block;}
+.svitem.picked{box-shadow:0 0 0 2px var(--green-soft),var(--shadow-sm);}
+.svitem.ghost{opacity:.92;border:1px dashed var(--line);}
+.svitem .svredl{font-family:inherit;font-size:11px;font-weight:800;border:1px solid var(--gold-soft);background:rgba(201,162,39,.12);
+  color:#8a6a1f;border-radius:999px;padding:6px 10px;cursor:pointer;}
 .svempty{text-align:center;color:var(--dim);font-size:13px;padding:34px 14px;line-height:1.9;}
 body[data-design="b"] .svitem{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-sm);}
 body[data-design="b"] .svitem .svplay{background:var(--gold);color:var(--accent-ink);}
@@ -1179,6 +1206,17 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
 
     <div class="h2">القبلة</div>
     <button class="btn" id="qiblaBtn">اتجاه القبلة · <span id="ptQibla">—</span></button>
+  </div>
+</div>
+
+<div class="exitdlg" id="exitDlg">
+  <div class="exitcard">
+    <div class="exitt">هل تريد الخروج؟</div>
+    <div class="exits">السبحة هتقف لحد ما تفتحها تاني.</div>
+    <div class="exitbtns">
+      <button class="exitbtn no" id="exitNo">لا</button>
+      <button class="exitbtn yes" id="exitYes">نعم</button>
+    </div>
   </div>
 </div>
 
@@ -2327,6 +2365,9 @@ var ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13
 var ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.2"/></svg>';
 var ICON_DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg>';
 var QR = { rec: (typeof S.qrec === "number" ? S.qrec : 0), cur: 0, audio: null, on: false, built: false, dl: {}, saved: false, urls: [] };
+var QRQ = [];          /* the selection's play order */
+var SEL = { on:false, keys:{} };
+var SAVED_LIVE = [], SAVED_GHOSTS = [], DEL_ARM = 0, GHQ = [];
 if(QR.rec < 0 || QR.rec >= RECITERS.length) QR.rec = 0;
 if(typeof S.qrecn !== 'string' || !S.qrecn){
   for(var qdi=0; qdi<RECITERS.length; qdi++){
@@ -2368,6 +2409,17 @@ function qaudio(){
   return a;
 }
 function qNext(){
+  if(QRQ.length){
+    var nx = QRQ.shift();
+    if(nx){
+      if(nx.recI !== QR.rec){
+        QR.rec = nx.recI; S.qrec = nx.recI; S.qrecn = RECITERS[nx.recI] ? RECITERS[nx.recI].n : ""; save();
+        try{ paintRecSel(); paintAvail(); }catch(e){}
+      }
+      playSurah(nx.n, true, true);
+      return;
+    }
+  }
   if(!QR.cur) return;
   if(QR.cur < 114) playSurah(QR.cur + 1);
   else stopQuran();
@@ -2399,8 +2451,9 @@ function setMediaSession(){
     navigator.mediaSession.playbackState = QR.on ? "playing" : (QR.cur ? "paused" : "none");
   }catch(e){}
 }
-function playSurah(n, fromSaved){
+function playSurah(n, fromSaved, keepQueue){
   if(!n || n < 1 || n > 114) return;
+  if(!keepQueue) QRQ.length = 0;
   if(typeof RADIO !== "undefined" && RADIO.on){ radioStop(); }
   var a = qaudio();
   QR.cur = n;
@@ -2758,12 +2811,12 @@ function fmtSize(b){
   return ar(Math.max(1, Math.round(b / 1024))) + " ك.ب";
 }
 function savedKeyFor(rec){ return rec.recI + ":" + rec.n; }
-function playSaved(rec){
+function playSaved(rec, keepQueue){
   if(rec.recI !== QR.rec){
     QR.rec = rec.recI; S.qrec = rec.recI; S.qrecn = rec.rec; save();
     paintRecSel(); paintAvail();
   }
-  playSurah(rec.n, true);
+  playSurah(rec.n, true, keepQueue);
 }
 function delSaved(rec){
   idbDel(savedKeyFor(rec)).then(function(){
@@ -2812,58 +2865,233 @@ $("saveRename").addEventListener("click", function(){
     renderSaved(); toast("اتسمت: " + nm);
   }).catch(function(){ toast("مش قادر أحفظ الاسم"); });
 });
+function selKeys(){
+  var out = [];
+  for(var k in SEL.keys){ if(SEL.keys[k]) out.push(k); }
+  return out;
+}
+function selRecs(){
+  var ks = SEL.keys;
+  return SAVED_LIVE.filter(function(r){ return ks[r.key]; });
+}
+function toggleSel(key){
+  SEL.keys[key] = !SEL.keys[key];
+  vib(8);
+  renderSaved();
+}
+function playSelected(){
+  var list = selRecs();
+  if(!list.length){ toast("اختار سورة الأول"); return; }
+  QRQ = list.slice(1).map(function(r){ return { recI:r.recI, n:r.n, name:r.name }; });
+  playSaved(list[0], true);
+  toast("بنشغّل " + ar(list.length) + " سورة بالترتيب");
+  SEL.on = false; SEL.keys = {};
+  renderSaved();
+}
+function delSelected(){
+  var keys = selKeys();
+  if(!keys.length){ toast("اختار سورة الأول"); return; }
+  if(!DEL_ARM){
+    DEL_ARM = Date.now();
+    toast("اضغط «حذف» تاني للتأكيد");
+    setTimeout(function(){ DEL_ARM = 0; }, 3000);
+    return;
+  }
+  DEL_ARM = 0;
+  var n = keys.length;
+  Promise.all(keys.map(function(k){ return idbDel(k).catch(function(){}); })).then(function(){
+    if(keys.indexOf(savedKeyFor({ recI:QR.rec, n:QR.cur })) >= 0) stopQuran();
+    SEL.keys = {}; SEL.on = false;
+    renderSaved(); paintAvail();
+    toast("اتحذفت " + ar(n) + " سورة");
+  }).catch(function(){ toast("مش قادر أحذف"); });
+}
+function shareSelected(){
+  var list = selRecs();
+  if(!list.length){ toast("اختار سورة الأول"); return; }
+  var files = [];
+  try{
+    list.forEach(function(r){
+      if(r.blob) files.push(new File([r.blob], (r.name || ("surah-" + r.n)) + " - " + (r.rec || "") + ".mp3", { type:"audio/mpeg" }));
+    });
+  }catch(e){ files = []; }
+  if(files.length && navigator.canShare && navigator.canShare({ files:files })){
+    navigator.share({ files:files, title:"سور محفوظة" }).catch(function(){});
+    return;
+  }
+  var txt = list.map(function(r){ return (r.name || ("سورة " + r.n)) + " · " + (r.rec || ""); }).join("\n");
+  if(navigator.share){
+    navigator.share({ title:"سور محفوظة", text:txt }).catch(function(){});
+    return;
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ toast("اتنقلت أسماء السور للحافظة"); }).catch(function(){ toast(txt.slice(0, 60)); });
+      return;
+    }
+  }catch(e){}
+  toast("المشاركة مش متاحة في المتصفح ده");
+}
+function redownloadGhost(g){
+  QR.rec = g.recI; S.qrec = g.recI; S.qrecn = g.rec || ""; save();
+  try{ paintRecSel(); paintAvail(); }catch(e){}
+  downloadSurah(g.n);
+  var key = g.recI + ":" + g.n;
+  var t = setInterval(function(){
+    if(!QR.dl[key]){
+      clearInterval(t);
+      S.pending = (S.pending || []).filter(function(x){ return !(x.n === g.n && x.recI === g.recI); });
+      save(); renderSaved();
+    }
+  }, 1200);
+}
+function redownloadAll(list){
+  GHQ = list.slice();
+  stepGhost();
+}
+function stepGhost(){
+  var g = GHQ.shift();
+  if(!g){ toast("خلص تنزيل السور المحفوظة"); renderSaved(); return; }
+  QR.rec = g.recI; S.qrec = g.recI; S.qrecn = g.rec || ""; save();
+  try{ paintRecSel(); paintAvail(); }catch(e){}
+  downloadSurah(g.n);
+  var key = g.recI + ":" + g.n;
+  var t = setInterval(function(){
+    if(!QR.dl[key]){
+      clearInterval(t);
+      S.pending = (S.pending || []).filter(function(x){ return !(x.n === g.n && x.recI === g.recI); });
+      save(); setTimeout(stepGhost, 500);
+    }
+  }, 1200);
+}
+function svRow(rec, isGhost){
+  var row = document.createElement("div");
+  var playing = QR.cur === rec.n && QR.saved && QR.rec === rec.recI;
+  row.className = "svitem" + (playing ? " playing" : "") + (isGhost ? " ghost" : "") + (SEL.keys[rec.key] ? " picked" : "");
+  if(!isGhost && SEL.on){
+    var box = document.createElement("button");
+    box.className = "svsel" + (SEL.keys[rec.key] ? " on" : "");
+    box.innerHTML = ICON_CHECK;
+    box.setAttribute("aria-label", "اختيار");
+    box.addEventListener("click", function(ev){ ev.stopPropagation(); toggleSel(rec.key); });
+    row.appendChild(box);
+    row.addEventListener("click", function(){ toggleSel(rec.key); });
+  } else if(!isGhost){
+    var play = document.createElement("button");
+    play.className = "svplay";
+    play.innerHTML = (QR.cur === rec.n && QR.on && QR.saved) ? ICON_PAUSE : ICON_PLAY;
+    play.setAttribute("aria-label","تشغيل");
+    play.addEventListener("click", function(){
+      if(QR.cur === rec.n && QR.saved){ togglePlay(); return; }
+      playSaved(rec);
+    });
+    row.appendChild(play);
+  }
+  var mid = document.createElement("span"); mid.className = "svmid";
+  var nm = document.createElement("span"); nm.className = "svname"; nm.textContent = rec.name;
+  var sub = document.createElement("span"); sub.className = "svsub";
+  sub.textContent = isGhost
+    ? ((rec.rec ? rec.rec + " · " : "") + "الصوت مش موجود على الموبايل")
+    : (rec.rec + " · " + fmtSize(rec.size));
+  mid.appendChild(nm); mid.appendChild(sub);
+  row.appendChild(mid);
+  if(isGhost){
+    var re = document.createElement("button");
+    re.className = "svredl"; re.textContent = "نزّل تاني";
+    re.addEventListener("click", function(ev){ ev.stopPropagation(); redownloadGhost(rec); });
+    row.appendChild(re);
+  } else if(!SEL.on){
+    var ren = document.createElement("button");
+    ren.className = "svren"; ren.setAttribute("aria-label","إعادة تسمية");
+    ren.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+    ren.addEventListener("click", function(ev){ ev.stopPropagation(); openRename(rec); });
+    var del = document.createElement("button");
+    del.className = "svdel"; del.textContent = "✕"; del.setAttribute("aria-label","حذف");
+    del.addEventListener("click", function(ev){ ev.stopPropagation(); delSaved(rec); });
+    row.appendChild(ren); row.appendChild(del);
+  }
+  return row;
+}
 function renderSaved(){
   var box = $("savedList");
   if(!box) return;
   idbAll().then(function(rows){
-    rows.sort(function(a,b){ return (b.at||0) - (a.at||0); });
+    rows = rows || [];
+    var live = [], ghosts = [], seen = {};
+    rows.forEach(function(r){
+      if(!r) return;
+      var k = r.recI + ":" + r.n;
+      r.key = k; seen[k] = true;
+      if(r.blob && r.blob.size > 0) live.push(r); else ghosts.push(r);
+    });
+    /* a restored backup names surahs whose audio is not on this phone yet */
+    (S.pending || []).forEach(function(p){
+      if(!p || !p.n) return;
+      var k = p.recI + ":" + p.n;
+      if(seen[k]) return;
+      seen[k] = true;
+      ghosts.push({
+        key:k, recI:p.recI, n:p.n,
+        name: p.name || (SURAHS[p.n-1] ? SURAHS[p.n-1].n : ("سورة " + p.n)),
+        rec: p.rec || (RECITERS[p.recI] ? RECITERS[p.recI].n : ""),
+        size: 0, ghost:true
+      });
+    });
+    live.sort(function(a,b){ return (b.at||0) - (a.at||0); });
+    ghosts.sort(function(a,b){ return (b.at||0) - (a.at||0); });
+    SAVED_LIVE = live; SAVED_GHOSTS = ghosts;
     var cnt = $("savedCount");
-    if(cnt) cnt.textContent = ar(rows.length);
+    if(cnt) cnt.textContent = ar(live.length);
     box.innerHTML = "";
-    if(S.pending && S.pending.length){
-      var pr = document.createElement("button");
-      pr.className = "svitem pend";
-      var pm = document.createElement("span"); pm.className = "svmid";
-      var pn = document.createElement("span"); pm.className = "svname";
-      pn.textContent = "فيه " + ar(S.pending.length) + " سورة محفوظة محتاجة تنزيل تاني";
-      var ps = document.createElement("span"); ps.className = "svsub"; ps.textContent = "اضغط لتنزيلها من النت";
-      pm.appendChild(pn); pm.appendChild(ps);
-      pr.appendChild(pm);
-      pr.addEventListener("click", redownloadPending);
-      box.appendChild(pr);
+
+    /* toolbar */
+    var bar = document.createElement("div"); bar.className = "svbar";
+    var pick = document.createElement("button");
+    pick.className = "svb" + (SEL.on ? " on" : "");
+    pick.textContent = SEL.on ? "إلغاء التحديد" : "تحديد";
+    pick.addEventListener("click", function(){
+      SEL.on = !SEL.on; SEL.keys = {};
+      vib(8); renderSaved();
+    });
+    bar.appendChild(pick);
+    if(SEL.on){
+      var n = selKeys().length;
+      var go = document.createElement("button");
+      go.className = "svb go"; go.textContent = "تشغيل (" + ar(n) + ")"; go.disabled = !n;
+      go.addEventListener("click", playSelected);
+      var dl = document.createElement("button");
+      dl.className = "svb danger"; dl.textContent = "حذف (" + ar(n) + ")"; dl.disabled = !n;
+      dl.addEventListener("click", delSelected);
+      var sh = document.createElement("button");
+      sh.className = "svb"; sh.textContent = "مشاركة (" + ar(n) + ")"; sh.disabled = !n;
+      sh.addEventListener("click", shareSelected);
+      bar.appendChild(go); bar.appendChild(dl); bar.appendChild(sh);
+    } else if(ghosts.length){
+      var all = document.createElement("button");
+      all.className = "svb"; all.textContent = "نزّل الكل (" + ar(ghosts.length) + ")";
+      all.addEventListener("click", function(){ redownloadAll(ghosts); });
+      bar.appendChild(all);
     }
-    if(!rows.length){
+    var note = document.createElement("span"); note.className = "svcount";
+    note.textContent = SEL.on ? ("محدد " + ar(selKeys().length) + " من " + ar(live.length)) : (ar(live.length) + " سورة على الموبايل");
+    bar.appendChild(note);
+    box.appendChild(bar);
+
+    if(!live.length && !ghosts.length){
       var e = document.createElement("div"); e.className = "svempty";
       e.textContent = "مفيش سور محفوظة لسه. اضغط علامة التحميل جنب أي سورة، وهتتحفظ هنا وتشتغل من غير نت.";
       box.appendChild(e);
       return;
     }
-    rows.forEach(function(rec){
-      var row = document.createElement("div");
-      row.className = "svitem" + (QR.cur === rec.n && QR.saved && QR.rec === rec.recI ? " playing" : "");
-      var play = document.createElement("button");
-      play.className = "svplay";
-      play.innerHTML = (QR.cur === rec.n && QR.on && QR.saved) ? ICON_PAUSE : ICON_PLAY;
-      play.setAttribute("aria-label","تشغيل");
-      play.addEventListener("click", function(){
-        if(QR.cur === rec.n && QR.saved){ togglePlay(); return; }
-        playSaved(rec);
-      });
-      var mid = document.createElement("span"); mid.className = "svmid";
-      var nm = document.createElement("span"); nm.className = "svname"; nm.textContent = rec.name;
-      var sub = document.createElement("span"); sub.className = "svsub";
-      sub.textContent = rec.rec + " · " + fmtSize(rec.size);
-      mid.appendChild(nm); mid.appendChild(sub);
-      var ren = document.createElement("button");
-      ren.className = "svren"; ren.setAttribute("aria-label","إعادة تسمية");
-      ren.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
-      ren.addEventListener("click", function(ev){ ev.stopPropagation(); openRename(rec); });
-      var del = document.createElement("button");
-      del.className = "svdel"; del.textContent = "✕"; del.setAttribute("aria-label","حذف");
-      del.addEventListener("click", function(ev){ ev.stopPropagation(); delSaved(rec); });
-      row.appendChild(play); row.appendChild(mid); row.appendChild(ren); row.appendChild(del);
-      box.appendChild(row);
-    });
+    live.forEach(function(rec){ box.appendChild(svRow(rec, false)); });
+    if(ghosts.length){
+      var gh = document.createElement("div"); gh.className = "svgroup";
+      var gt = document.createElement("span"); gt.textContent = "نزّلتها قبل كده";
+      var gl = document.createElement("i");
+      gh.appendChild(gt); gh.appendChild(gl);
+      box.appendChild(gh);
+      ghosts.forEach(function(g){ box.appendChild(svRow(g, true)); });
+    }
   }).catch(function(){});
 }
 function showQSaved(on){
@@ -3779,6 +4007,56 @@ $("ptBefore").addEventListener("click", function(e){
 });
 $("ptNotifyBtn").addEventListener("click", askNotify);
 $("qiblaBtn").addEventListener("click", function(){ vib(6); openQibla(); });
+
+/* ---------- hardware back: step back inside the app, ask before leaving ---------- */
+var BACK = { exiting:false, guard:0 };
+function backPush(){ try{ history.pushState({ tasbih:1 }, ""); BACK.guard++; }catch(e){} }
+function backTopSheet(){
+  var all = document.querySelectorAll(".sheet.open");
+  if(!all.length) return null;
+  var best = null, bestZ = -1;
+  for(var i = 0; i < all.length; i++){
+    var z = parseInt(getComputedStyle(all[i]).zIndex, 10);
+    if(isNaN(z)) z = 0;
+    if(z >= bestZ){ bestZ = z; best = all[i]; }
+  }
+  return best;
+}
+function backCloseSheet(el){
+  var b = el.querySelector(".back") || el.querySelector("[id^=close]");
+  if(b){ b.click(); return true; }
+  el.classList.remove("open");
+  return true;
+}
+function askExit(){
+  var d = $("exitDlg");
+  if(d) d.classList.add("show");
+}
+function hideExit(){
+  var d = $("exitDlg");
+  if(d) d.classList.remove("show");
+}
+function backStep(){
+  if(BACK.exiting) return;
+  var sh = backTopSheet();
+  if(sh){ backCloseSheet(sh); backPush(); return; }
+  if(S.view && S.view !== "home"){ showView("home"); backPush(); return; }
+  if($("exitDlg") && $("exitDlg").classList.contains("show")) return;
+  askExit();
+  backPush();
+}
+window.addEventListener("popstate", function(){ backStep(); });
+$("exitNo").addEventListener("click", function(){ hideExit(); vib(8); });
+$("exitYes").addEventListener("click", function(){
+  hideExit();
+  BACK.exiting = true;
+  try{ window.close(); }catch(e){}
+  setTimeout(function(){
+    try{ history.go(-2); }catch(e){}
+    setTimeout(function(){ BACK.exiting = false; }, 400);
+  }, 140);
+});
+backPush();
 [["acMorning","morning"],["acEvening","evening"]].forEach(function(pair){
   var el = $(pair[0]);
   if(el) el.addEventListener("click", function(){ openSection(pair[1]); });
