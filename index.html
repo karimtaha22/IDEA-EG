@@ -481,7 +481,7 @@ body[data-design="b"] .stage{overflow:hidden;}
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
   mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);}
 .hmarq-track{display:flex;flex-direction:row;align-items:center;gap:0;width:max-content;
-  transform:translateX(0);will-change:transform;}
+  transform:translateX(0);will-change:transform,opacity;opacity:1;transition:opacity .3s ease;}
 .hmarq-t{white-space:nowrap;line-height:36px;font-size:15px;display:block;flex:0 0 auto;}
 .hmarq-t::after{content:"\2022";display:inline-block;margin:0 44px;color:var(--gold);opacity:.75;
   font-size:15px;line-height:1;vertical-align:middle;}
@@ -1003,7 +1003,6 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
     <div class="radio-wrap">
       <div class="hmarq-top">
         <span class="hmarq-lab"><span class="hdot"></span>حديث من صحيح البخاري</span>
-        <button class="hnext" id="hNext" type="button">حديث تاني ›</button>
       </div>
       <div class="hmarq hcard" id="hmarq">
         <div class="hmarq-win" id="hmarqWin"><div class="hmarq-track" id="hmarqTrack"><span class="hmarq-t" id="hmarqT"></span><span class="hmarq-t hmarq-copy" id="hmarqT2" aria-hidden="true"></span></div></div>
@@ -3046,15 +3045,14 @@ function radioStop(){
   try{ if(navigator.mediaSession) navigator.mediaSession.playbackState = "paused"; }catch(e){}
 }
 var HADITH = [{"n": 9, "t": "الإِيمَانُ بِضْعٌ وَسِتُّونَ شُعْبَةً، وَالْحَيَاءُ شُعْبَةٌ مِنَ الإِيمَانِ", "r": "أبو هريرة"}, {"n": 13, "t": "لا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ", "r": "أنس بن مالك"}, {"n": 38, "t": "مَنْ صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ", "r": "أبو هريرة"}, {"n": 1417, "t": "اتَّقُوا النَّارَ وَلَوْ بِشِقِّ تَمْرَةٍ", "r": "عدي بن حاتم"}, {"n": 1901, "t": "مَنْ قَامَ لَيْلَةَ الْقَدْرِ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ، وَمَنْ صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ", "r": "أبو هريرة"}, {"n": 2442, "t": "الْمُسْلِمُ أَخُو الْمُسْلِمِ، لاَ يَظْلِمُهُ وَلاَ يُسْلِمُهُ، وَمَنْ كَانَ فِي حَاجَةِ أَخِيهِ كَانَ اللَّهُ فِي حَاجَتِهِ", "r": "عبد الله بن عمر"}, {"n": 2446, "t": "الْمُؤْمِنُ لِلْمُؤْمِنِ كَالْبُنْيَانِ يَشُدُّ بَعْضُهُ بَعْضًا", "r": "أبو موسى الأشعري"}, {"n": 5027, "t": "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ", "r": "عثمان بن عفان"}, {"n": 5353, "t": "السَّاعِي عَلَى الأَرْمَلَةِ وَالْمِسْكِينِ كَالْمُجَاهِدِ فِي سَبِيلِ اللَّهِ، أَوِ الْقَائِمِ اللَّيْلَ الصَّائِمِ النَّهَارَ", "r": "أبو هريرة"}, {"n": 6021, "t": "كُلُّ مَعْرُوفٍ صَدَقَةٌ", "r": "جابر بن عبد الله"}, {"n": 6475, "t": "مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا، أَوْ لِيَصْمُتْ", "r": "أبو هريرة"}, {"n": 6484, "t": "الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ، وَالْمُهَاجِرُ مَنْ هَجَرَ مَا نَهَى اللَّهُ عَنْهُ", "r": "عبد الله بن عمرو"}, {"n": 6682, "t": "كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ", "r": "أبو هريرة"}, {"n": 7376, "t": "لاَ يَرْحَمُ اللَّهُ مَنْ لاَ يَرْحَمُ النَّاسَ", "r": "جرير بن عبد الله"}];
-/* the hadith text scrolls slowly and loops with no jump; the source line under it is fixed */
-var HM = { i:-1, x:0, w:0, raf:0, last:0, on:false, speed:22 };
+/* the hadith line scrolls slowly, finishes its pass, pauses, then fades to the next one on its own */
+var HM = { i:-1, x:0, w:0, raf:0, last:0, on:false, speed:22, hold:0, holdMs:1400, fading:false };
 function hmEls(){ return { win:$("hmarqWin"), track:$("hmarqTrack"), t:$("hmarqT"), t2:$("hmarqT2") }; }
-if($("hNext")) $("hNext").addEventListener("click", function(){ hmNext(); vib(6); });
 function hmRender(i){
   var e = hmEls(); if(!e.t) return;
   var h = HADITH[i % HADITH.length];
   e.t.textContent = h.t;
-  if(e.t2) e.t2.textContent = h.t;
+  if(e.t2) e.t2.textContent = h.t;            /* the copy is what makes the loop seamless */
   var src = $("hSrcLine");
   if(src){
     src.textContent = "\u0631\u0648\u0627\u0647 " + (h.r || "\u2014") + " \u00b7 \u0635\u062d\u064a\u062d \u0627\u0644\u0628\u062e\u0627\u0631\u064a \u00b7 \u062d\u062f\u064a\u062b " + ar(h.n);
@@ -3066,16 +3064,48 @@ function hmNext(){ HM.i = (HM.i + 1) % HADITH.length; hmRender(HM.i); }
 function hmMeasure(){
   var e = hmEls(); if(!e.t) return;
   /* one copy plus its separator: the second copy starts exactly this far along */
+  e.t.style.paddingLeft = "0px";
+  if(e.t2) e.t2.style.paddingLeft = "0px";
   HM.w = e.t.getBoundingClientRect().width;
+  /* a short hadith must still be wider than the window, or both copies would sit on screen at once */
+  var winW = e.win ? e.win.clientWidth : 0;
+  if(winW && HM.w < winW + 24){
+    var extra = Math.ceil(winW + 24 - HM.w);
+    e.t.style.paddingLeft = extra + "px";
+    if(e.t2) e.t2.style.paddingLeft = extra + "px";
+    HM.w = e.t.getBoundingClientRect().width;
+  }
+}
+function hmAdvance(){
+  var e = hmEls();
+  if(!e.track || HM.fading) return;
+  HM.fading = true;
+  e.track.style.opacity = "0";                /* the text fades, the source line under it stays put */
+  setTimeout(function(){
+    hmNext();
+    var e2 = hmEls();
+    if(e2.track) e2.track.style.opacity = "1";
+    HM.fading = false; HM.last = 0; HM.hold = 0;
+  }, 300);
 }
 function hmTick(ts){
   if(!HM.on){ HM.raf = 0; return; }
   if(!HM.last) HM.last = ts;
   var dt = Math.min(64, ts - HM.last);
   HM.last = ts;
+  if(HM.fading){ HM.raf = requestAnimationFrame(hmTick); return; }
+  if(HM.hold > 0){
+    HM.hold -= dt;
+    if(HM.hold <= 0){ HM.hold = 0; hmAdvance(); }
+    HM.raf = requestAnimationFrame(hmTick);
+    return;
+  }
   if(!HM.w) hmMeasure();
   HM.x += HM.speed * dt / 1000;
-  if(HM.w && HM.x >= HM.w) HM.x -= HM.w;
+  if(HM.w && HM.x >= HM.w){                   /* one full pass is done: no hadith is ever cut off */
+    HM.x = 0;
+    HM.hold = HM.holdMs;
+  }
   var e = hmEls();
   if(e.track) e.track.style.transform = "translateX(" + HM.x.toFixed(2) + "px)";
   HM.raf = requestAnimationFrame(hmTick);
@@ -3129,7 +3159,7 @@ paintRadio();
 /* installable app: the worker keeps the shell on the phone, and every new build takes over on the next
    open with one reload. The script URL carries the build id, so a CDN-cached copy of sw.js (which can
    lag ten minutes behind) is never the file the browser compares against. */
-var BUILD_ID = "2026-12-25-1420";
+var BUILD_ID = "2026-12-25-1428";
 /* the same string drives the worker URL and the version line in Settings, so they can never disagree */
 (function(){
   var el = $("verNum");
