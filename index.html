@@ -2,7 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.aladhan.com; media-src 'self' blob: https://cdn.mp3quran.net https://service.webvideocore.net https://*.webvideocore.net https://stream.zeno.fm https://*.surfernetwork.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.aladhan.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; media-src 'self' blob: https://cdn.mp3quran.net https://service.webvideocore.net https://*.webvideocore.net https://stream.zeno.fm https://*.surfernetwork.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; object-src 'none'; base-uri 'none'">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-NY36E6X1RE"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-NY36E6X1RE');</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#f7f2e7" id="metaTheme">
 <meta name="color-scheme" content="light dark">
@@ -11,6 +13,21 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="سبحة">
 <meta name="description" content="سبحة وأذكار ومواقيت الصلاة والقبلة والقرآن الكريم">
+<meta property="og:title" content="سبحة — أذكار ومواقيت الصلاة والقرآن">
+<meta property="og:description" content="سبحة إلكترونية، أذكار الصباح والمساء من حصن المسلم، مواقيت الصلاة والقبلة، والقرآن الكريم كامل بصوت مشاهير القراء.">
+<meta property="og:site_name" content="سبحة">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tasbih.ideaeg.online/">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:image" content="https://tasbih.ideaeg.online/og-1200x630.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="سبحة — أذكار ومواقيت الصلاة والقرآن">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="سبحة — أذكار ومواقيت الصلاة والقرآن">
+<meta name="twitter:description" content="سبحة إلكترونية، أذكار الصباح والمساء من حصن المسلم، مواقيت الصلاة والقبلة، والقرآن الكريم كامل بصوت مشاهير القراء.">
+<meta name="twitter:image" content="https://tasbih.ideaeg.online/og-1200x630.png">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -3009,7 +3026,7 @@ paintRadio();
 /* installable app: the worker keeps the shell on the phone, and every new build takes over on the next
    open with one reload. The script URL carries the build id, so a CDN-cached copy of sw.js (which can
    lag ten minutes behind) is never the file the browser compares against. */
-var BUILD_ID = "2026-12-25-0652";
+var BUILD_ID = "2026-12-25-0710";
 if("serviceWorker" in navigator && /^https?:/.test(location.protocol)){
   var swHadController = !!navigator.serviceWorker.controller;
   var swReloaded = false, swDone = false;
@@ -4462,12 +4479,23 @@ window.addEventListener("beforeinstallprompt", function(e){
   instShow("prompt");
   try{ paintInstSet(); }catch(err){}
 });
+function gaEvent(name){
+  try{ if(typeof gtag === "function") gtag("event", name); }catch(e){}
+}
 window.addEventListener("appinstalled", function(){
   INST.hidden = true;
   S.instHideAt = Date.now(); save();
   instHideBar();
+  if(!S.instSent){ S.instSent = true; save(); gaEvent("app_install"); }   /* counted once per install */
   try{ paintInstSet(); }catch(e){}
 });
+/* opened as an installed app for the first time: count that as an install too (a user who installed
+   from the browser's own menu never fires appinstalled in some browsers) */
+(function(){
+  try{
+    if(instStandalone() && !S.instSent){ S.instSent = true; save(); gaEvent("app_install"); }
+  }catch(e){}
+})();
 $("instGo").addEventListener("click", function(){
   var e = INST.ev;
   if(!e || !e.prompt){ instShow("fallback"); return; }
