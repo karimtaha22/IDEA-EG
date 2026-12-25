@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.aladhan.com; media-src 'self' blob: https://cdn.mp3quran.net https://service.webvideocore.net https://*.webvideocore.net; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.aladhan.com; media-src 'self' blob: https://cdn.mp3quran.net https://service.webvideocore.net https://*.webvideocore.net https://stream.zeno.fm https://*.surfernetwork.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#f7f2e7" id="metaTheme">
 <meta name="color-scheme" content="light dark">
@@ -942,18 +942,6 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
       </button>
     </div>
 
-    <button class="sit-btn" id="askBtn" type="button">
-      <span class="sit-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.4"/><path d="M15.6 15.6L20 20"/></svg></span>
-      <span class="sit-txt"><b>اسأل عن ذكر</b><i>اكتب موقفك وأقولك الذكر المناسب</i></span>
-      <span class="sit-go">›</span>
-    </button>
-
-    <button class="sit-btn" id="sitBtn" type="button">
-      <span class="sit-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h16M4 12h16M4 16.5h10"/></svg></span>
-      <span class="sit-txt"><b>أذكار المواقف</b><i>قبل الأكل · الخروج من البيت · السفر · الهم والحزن</i></span>
-      <span class="sit-go">›</span>
-    </button>
-
     <div class="chips tiles" id="dhikrChips">
       <button class="on" data-d="سبحان الله"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4C11 4 5 8 5 15a5 5 0 0 0 5 5c7 0 10-6 10-16z"/><path d="M9 19c1.5-4 4-7 8-9"/></svg></span><span class="tname">سبحان الله</span><span class="ten">Glory be to Allah</span></button>
       <button data-d="الحمد لله"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.2 6 10.2a6 6 0 0 1-12 0c0-4 6-10.2 6-10.2z"/><path d="M9.6 14.4c.4 1.6 1.5 2.5 3 2.6"/></svg></span><span class="tname">الحمد لله</span><span class="ten">Praise be to Allah</span></button>
@@ -985,6 +973,13 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
         </div>
         <div class="rname">إذاعة القرآن الكريم من القاهرة</div>
         <div class="rsub"><span class="rlive" id="rLive"><i></i>بث مباشر</span><span class="rrelay" id="rRelay">البث الرسمي</span></div>
+        <div class="rpick">
+          <span class="rplab">مصدر البث</span>
+          <span class="rseg" id="rSeg">
+            <button type="button" data-st="official" class="on">الرسمي</button>
+            <button type="button" data-st="light">أخف</button>
+          </span>
+        </div>
         <button class="rbtn" id="radioPlay">
           <span class="ric" id="rIcon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6L19 12z"/></svg></span>
           <span id="rLabel">تشغيل الإذاعة</span>
@@ -1014,6 +1009,11 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
         <button data-f="rep">التكرار</button>
       </div>
     </div>
+    <button class="sit-btn" id="askBtn" type="button">
+      <span class="sit-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.4"/><path d="M15.6 15.6L20 20"/></svg></span>
+      <span class="sit-txt"><b>اسأل عن ذكر</b><i>اكتب موقفك وأقولك الذكر المناسب</i></span>
+      <span class="sit-go">›</span>
+    </button>
     <div class="list" id="list"></div>
   </section>
 
@@ -1299,17 +1299,6 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
   </div>
 </div>
 
-<div class="sheet" id="sitSheet">
-  <div class="sheet-top">
-    <button class="back" id="closeSit" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
-    <div class="sheet-title">أذكار المواقف</div>
-  </div>
-  <div class="sheet-body">
-    <div class="hint">كل ذكر زي ما هو في حصن المسلم.</div>
-    <div id="sitList"></div>
-  </div>
-</div>
-
 <div class="sheet" id="qiblaSheet">
   <div class="sheet-top">
     <button class="back" id="closeQibla" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -1471,7 +1460,7 @@ if(typeof S.premOn !== "boolean") S.premOn = false;
 if(!S.lastRem || typeof S.lastRem !== "object") S.lastRem = {};
 if(typeof S.vcat !== "string") S.vcat = "all";
 if(S.hspeed !== "slow" && S.hspeed !== "fast") S.hspeed = "normal";
-if(S.rstream !== "relay") S.rstream = "official";
+if(S.rstream !== "light") S.rstream = "official";
 if(!S.post || typeof S.post !== "object") S.post = {};
 if(S.postP === undefined) S.postP = null;
 if(S.qpos !== null && typeof S.qpos !== "object") S.qpos = null;
@@ -1484,6 +1473,7 @@ function vibNote(){
   if(vibState === "blocked") return "المتصفح رفض طلب الاهتزاز. اتأكد إن الاهتزاز مفعّل في إعدادات الموبايل وإن الوضع الصامت مش قافله، وجرّب تاني.";
   if(vibState === "fired") return "الطلب اتبعت للموبايل بنمط اهتزاز (نقرات). لو مش حاسس بحاجة، يبقى الجهاز نفسه مش بينفّذه من المتصفح.";
   if(vibState === "sent") return "المتصفح قبل الطلب من غير ما يأكد إن الجهاز اهتز. جرّب «جرّب الاهتزاز» كذا مرة وراقب.";
+  if(vibState === "native") return "الاهتزاز شغال من التطبيق نفسه (أندرويد).";
   return "هيتأكد أول ما تعدّ أول تسبيحة، أو اضغط «جرّب الاهتزاز».";
 }
 function updateVibUI(){
@@ -1495,7 +1485,21 @@ function updateVibUI(){
 /* Try the requested pattern first, then fall back through the alternatives.
    Must be called synchronously from the tap handler: browsers drop vibration
    requested outside a user gesture. */
+/* In the Android app a native bridge does the vibrating: a WebView only vibrates when the app
+   declares android.permission.VIBRATE, and the app exposes window.AndroidBuzz.vibrate(ms).
+   The Vibration API stays as the path for the browser and the installed PWA. */
+function nativeVib(ms){
+  try{
+    if(window.AndroidBuzz && typeof window.AndroidBuzz.vibrate === "function"){
+      window.AndroidBuzz.vibrate(ms | 0); return true;
+    }
+  }catch(e){}
+  return false;
+}
 function fireVib(p){
+  var pat = (p === undefined) ? VIB_TRIES[0] : p;
+  var first = (Object.prototype.toString.call(pat) === "[object Array]") ? (pat[0] || 20) : pat;
+  if(nativeVib(first)){ vibState = "native"; updateVibUI(); return true; }
   if(!navigator.vibrate){ vibState = "unsupported"; updateVibUI(); return false; }
   var list = (p === undefined) ? VIB_TRIES.slice() : [p].concat(VIB_TRIES);
   var sawUndefined = false;
@@ -2491,7 +2495,7 @@ function qaudio(){
     qPosTick();
   });
   a.addEventListener("play", function(){ QR.on = true; paintPlay(); });
-  a.addEventListener("pause", function(){ QR.on = false; paintPlay(); });
+  a.addEventListener("pause", function(){ QR.on = false; paintPlay(); qPosSaveNow(); });
   a.addEventListener("ended", function(){ QR.on = false; paintPlay(); qNext(); });
   a.addEventListener("error", function(){ QR.on = false; paintPlay(); toast("مش قادر يشغّل السورة، اتأكد من النت"); });
   QR.audio = a;
@@ -2749,20 +2753,34 @@ if($("qResumeX")){
     vib(6);
   });
 }
+/* closing from the recents list can kill the page without visibilitychange or pagehide,
+   so the position is also written on every pause and on a short timer while it plays */
+function qPosSaveIfChanged(){
+  if(!QR.cur || !QR.audio) return;
+  var t = QR.audio.currentTime, p = S.qpos;
+  if(p && p.n === QR.cur && p.rec === QR.rec && Math.abs((p.t || 0) - t) < 1.5) return;
+  qPosSet(QR.cur, QR.rec, t);
+  paintResume();
+}
+setInterval(qPosSaveIfChanged, 3000);
 document.addEventListener("visibilitychange", function(){
   if(document.visibilityState === "hidden") qPosSaveNow();
 });
 window.addEventListener("pagehide", qPosSaveNow);
+window.addEventListener("beforeunload", qPosSaveNow);
+document.addEventListener("freeze", qPosSaveNow);
 /* ---------- radio (Egyptian Quran Radio relay) ---------- */
 var RADIO_OFFICIAL = "https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eCxOS4PStqG9DuEjAr2ZjZQtvS3d4y9r0cvRhvS17SGN/a_7a4vuubc6mo8.m3u8";
 var RADIO = { url: RADIO_OFFICIAL, a: null, on: false, vol: 1, fallback: false, watchdog: null };
+/* the light source is the same station on Zeno.fm (icy-name «Egypt Quran Radio»), 88 kbps instead of 361:
+   it redirects over https to stream-NNN.surfernetwork.com, so it plays from an https page */
+var RADIO_LIGHT = "https://stream.zeno.fm/tv0x28xvyc9uv";
 var RDATA = {
-  official: "البث الرسمي: استهلاك أعلى، حوالي ١٥٨ ميجا في الساعة"
+  official: "البث الرسمي: حوالي ١٦٠ ميجا في الساعة",
+  light: "النسخة الأخف: حوالي ٣٨ ميجا في الساعة"
 };
-/* the relay (stream.radiojar.com) redirects to a plain-http node, which browsers block on an https page,
-   so it is not offered and not used as a fallback: one stream, one honest button */
-function radioURL(){ return RADIO_OFFICIAL; }
-function radioWhich(){ return "official"; }
+function radioWhich(){ return (RADIO.fallback || S.rstream === "light") ? "light" : "official"; }
+function radioURL(){ return radioWhich() === "light" ? RADIO_LIGHT : RADIO_OFFICIAL; }
 function radioDataLine(which){
   var el = $("rData"); if(!el) return;
   el.innerHTML = "";
@@ -2777,16 +2795,19 @@ function paintRSeg(){
   var box = $("rSeg"); if(!box) return;
   var bs = box.querySelectorAll("button");
   for(var i = 0; i < bs.length; i++){
-    bs[i].classList.toggle("on", bs[i].getAttribute("data-st") === (S.rstream === "relay" ? "relay" : "official"));
+    bs[i].classList.toggle("on", bs[i].getAttribute("data-st") === (S.rstream === "light" ? "light" : "official"));
   }
 }
 function radioClearWatch(){
   if(RADIO.watchdog){ clearTimeout(RADIO.watchdog); RADIO.watchdog = null; }
 }
-/* no silent switch to the relay: it cannot play from an https page, so say so once instead */
-function radioUseRelay(why){
-  RADIO.on = false; paintRadio();
-  if(why) toast("بث الإذاعة مش بيفتح دلوقتي، جرّب تاني أو افتح موقع الإذاعة");
+/* if the official stream will not start, drop to the lighter one for this session (his choice is kept) */
+function radioUseLight(why){
+  if(RADIO.fallback || S.rstream === "light"){ RADIO.on = false; paintRadio(); return; }
+  RADIO.fallback = true;
+  paintRadio();
+  if(why) toast("بنشغّل النسخة الأخف: البث الرسمي مش بيفتح دلوقتي");
+  radioPlay(true);
 }
 function radioAudio(){
   if(RADIO.a) return RADIO.a;
@@ -2805,14 +2826,14 @@ function radioAudio(){
   a.addEventListener("pause", function(){ RADIO.on = false; paintRadio(); });
   a.addEventListener("error", function(){
     radioClearWatch();
-    if(!RADIO.fallback && S.rstream !== "relay"){ radioUseRelay(true); return; }
+    if(!RADIO.fallback && S.rstream !== "light"){ radioUseLight(true); return; }
     RADIO.on = false; paintRadio();
     toast("البث مش شغال دلوقتي، جرّب تاني بعد شوية");
   });
   /* a live stream should never end; if it does, reconnect once instead of going silent */
   a.addEventListener("ended", function(){
     if(!RADIO.on) return;
-    if(!RADIO.fallback && S.rstream !== "relay"){ radioUseRelay(false); return; }
+    if(!RADIO.fallback && S.rstream !== "light"){ radioUseLight(false); return; }
     try{ a.load(); a.play().catch(function(){}); }catch(e){}
   });
   RADIO.a = a;
@@ -2822,7 +2843,7 @@ function paintRadio(){
   try{ hmPlay(RADIO.on); }catch(e){}
   try{ paintRSeg(); }catch(e){}
   var rb = $("rRelay");
-  if(rb){ rb.textContent = radioWhich() === "relay" ? "بث غير رسمي" : "البث الرسمي"; }
+  if(rb){ rb.textContent = radioWhich() === "light" ? "النسخة الأخف" : "البث الرسمي"; }
   var b = $("radioPlay"), l = $("rLabel"), lv = $("rLive"), ic = $("rIcon");
   if(!b) return;
   b.classList.toggle("on", RADIO.on);
@@ -2856,7 +2877,7 @@ function radioPlay(quiet){
   var wasFallback = RADIO.fallback;
   var p = a.play();
   if(p && p.catch) p.catch(function(){
-    if(!RADIO.fallback && S.rstream !== "relay"){ radioUseRelay(true); return; }
+    if(!RADIO.fallback && S.rstream !== "light"){ radioUseLight(true); return; }
     RADIO.on = false; paintRadio();
     if(!quiet) toast("المتصفح رفض التشغيل، اضغط تاني");
   });
@@ -2865,7 +2886,7 @@ function radioPlay(quiet){
     RADIO.watchdog = setTimeout(function(){
       RADIO.watchdog = null;
       var el = RADIO.a;
-      if(el && el.readyState < 2){ radioUseRelay(false); }
+      if(el && el.readyState < 2){ radioUseLight(false); }
     }, 8000);
   }
   setRadioSession();
@@ -2955,7 +2976,7 @@ $("radioPlay").addEventListener("click", function(){ if(RADIO.on) radioStop(); e
   box.addEventListener("click", function(e){
     var b = e.target.closest("button[data-st]"); if(!b) return;
     var v = b.getAttribute("data-st");
-    if(v !== "relay") v = "official";
+    if(v !== "light") v = "official";
     if((S.rstream || "official") === v) return;
     S.rstream = v; save(); paintRSeg(); paintRadio(); vib(6);
     RADIO.fallback = false;
@@ -3993,38 +4014,6 @@ function postSync(){
   paintPostCard();
 }
 
-/* ---------- adhkar for situations ---------- */
-var SIT = [
-  { n:"قبل الأكل", ci:68 },
-  { n:"الخروج من البيت", ci:9 },
-  { n:"السفر", ci:95 },
-  { n:"الهم والحزن", ci:33 }
-];
-function buildSit(){
-  var box = $("sitList"); if(!box) return;
-  box.innerHTML = "";
-  SIT.forEach(function(s){
-    var ch = HISN[s.ci];
-    var row = document.createElement("div");
-    row.className = "row-item";
-    row.setAttribute("role", "button");
-    var main = document.createElement("span"); main.className = "rmain";
-    var t = document.createElement("span"); t.className = "rt"; t.textContent = s.n;
-    var sub = document.createElement("span"); sub.className = "rsub";
-    sub.textContent = ch ? (ar(ch.it.length) + (ch.it.length === 1 ? " ذكر" : " أذكار") + " · " + ch.n) : "";
-    main.appendChild(t); main.appendChild(sub);
-    var go = document.createElement("span"); go.className = "rc"; go.textContent = "›";
-    row.appendChild(main); row.appendChild(go);
-    row.addEventListener("click", function(){
-      $("sitSheet").classList.remove("open");
-      vib(8);
-      setTimeout(function(){ openChapter(s.ci); }, 170);
-    });
-    box.appendChild(row);
-  });
-}
-$("sitBtn").addEventListener("click", function(){ buildSit(); $("sitSheet").classList.add("open"); vib(8); });
-$("closeSit").addEventListener("click", function(){ $("sitSheet").classList.remove("open"); });
 $("postCard").addEventListener("click", function(){
   var key = postKeyToday(); if(!key) return;
   openSection("prayer");
@@ -4340,7 +4329,7 @@ function renderAsk(q){
   if(!q || !askNorm(q)) return;
   if(!found.length){
     var e = document.createElement("div"); e.className = "hint";
-    e.textContent = "مفيش ذكر مطابق للكلام ده. مفيش حاجة هتتألف من عندي — جرّب كلمة تانية، أو اختار من أذكار المواقف.";
+    e.textContent = "مفيش ذكر مطابق للكلام ده. مفيش حاجة هتتألف من عندي — جرّب كلمة تانية، أو ابحث في تبويب الأذكار.";
     box.appendChild(e);
     return;
   }
