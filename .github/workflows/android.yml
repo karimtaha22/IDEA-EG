@@ -17,12 +17,12 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
       - name: Create Capacitor wrapper
         run: |
           mkdir -p apk/www
           printf '%s' '{"name":"tasbih-wrapper","version":"1.0.0","private":true,"dependencies":{"@capacitor/core":"^7.0.0","@capacitor/cli":"^7.0.0","@capacitor/android":"^7.0.0","@capacitor/app":"^7.0.0"}}' > apk/package.json
-          printf '%s' '{"appId":"online.ideaeg.tasbih","appName":"\u0633\u0628\u062d\u0629","webDir":"www","server":{"url":"https://karimtaha22.github.io/IDEA-EG/","androidScheme":"https"}}' > apk/capacitor.config.json
+          printf '%s' '{"appId":"online.ideaeg.tasbih","appName":"\u0633\u0628\u062d\u0629","webDir":"www","server":{"url":"https://tasbih.ideaeg.online/","androidScheme":"https"}}' > apk/capacitor.config.json
           printf '%s' '<!doctype html><html><body></body></html>' > apk/www/index.html
       - name: Install dependencies
         working-directory: apk
