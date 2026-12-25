@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.aladhan.com https://cdn.mp3quran.net https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; media-src 'self' blob: https://cdn.mp3quran.net https://service.webvideocore.net https://*.webvideocore.net https://stream.zeno.fm https://*.surfernetwork.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.aladhan.com https://cdn.mp3quran.net https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; media-src 'self' blob: https://cdn.mp3quran.net https://service.webvideocore.net https://*.webvideocore.net https://stream.zeno.fm https://*.surfernetwork.com; img-src 'self' data: blob: https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; object-src 'none'; base-uri 'none'">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NY36E6X1RE"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-NY36E6X1RE');</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
@@ -3026,7 +3026,7 @@ paintRadio();
 /* installable app: the worker keeps the shell on the phone, and every new build takes over on the next
    open with one reload. The script URL carries the build id, so a CDN-cached copy of sw.js (which can
    lag ten minutes behind) is never the file the browser compares against. */
-var BUILD_ID = "2026-12-25-0720";
+var BUILD_ID = "2026-12-25-0725";
 if("serviceWorker" in navigator && /^https?:/.test(location.protocol)){
   var swHadController = !!navigator.serviceWorker.controller;
   var swReloaded = false, swDone = false;
