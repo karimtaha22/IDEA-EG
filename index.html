@@ -916,6 +916,12 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
       </button>
     </div>
 
+    <button class="sit-btn" id="askBtn" type="button">
+      <span class="sit-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.4"/><path d="M15.6 15.6L20 20"/></svg></span>
+      <span class="sit-txt"><b>اسأل عن ذكر</b><i>اكتب موقفك وأقولك الذكر المناسب</i></span>
+      <span class="sit-go">›</span>
+    </button>
+
     <button class="sit-btn" id="sitBtn" type="button">
       <span class="sit-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h16M4 12h16M4 16.5h10"/></svg></span>
       <span class="sit-txt"><b>أذكار المواقف</b><i>قبل الأكل · الخروج من البيت · السفر · الهم والحزن</i></span>
@@ -1067,10 +1073,14 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
     <div class="chips3" id="rangeSeg" style="margin-top:18px">
       <button data-r="week" class="on">أسبوع</button>
       <button data-r="month">شهر</button>
+      <button data-r="year">سنة</button>
     </div>
     <div class="chart" id="chart"></div>
     <div class="chart-x" id="chartX"></div>
     <div class="statline" id="statTotal"></div>
+    <div class="h2" style="margin-top:18px">سجل الأثر</div>
+    <div class="hint">تقرير بعدد تسبيحك وأيامك المتواصلة في الفترة اللي تختارها، وتقدر تحفظه صورة أو تبعته.</div>
+    <button class="btn" id="reportBtn" type="button">طلع التقرير كصورة</button>
   </div>
 </div>
 
@@ -1145,6 +1155,14 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
     <div class="h2">أذكارك الخاصة</div>
     <div id="customList"></div>
 
+    <div class="h2">أهدي السبحة</div>
+    <div class="setrow">
+      <div class="lbl">ابعت لينك فيه أذكارك الخاصة وإعداداتك</div>
+      <button class="mini-btn" id="giftBtn" type="button">اعمل اللينك</button>
+    </div>
+    <div class="hint">اللينك بياخد أذكارك الخاصة وإعداداتك بس — مش عدّاداتك ولا سجلك.</div>
+    <div class="hint" id="giftOut" style="word-break:break-all;display:none"></div>
+
     <div class="credit">
       <a class="credit-line" href="https://ideaeg.online" target="_blank" rel="noopener">A project of IDEA · ideaeg.online</a>
       <div class="credit-ar">صدقة جارية نسألكم الدعاء</div>
@@ -1209,6 +1227,17 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
   </div>
 </div>
 
+<div class="exitdlg" id="giftDlg">
+  <div class="exitcard">
+    <div class="exitt">هدية أذكار</div>
+    <div class="exits" id="giftText">وصلتك أذكار وإعدادات من صاحب اللينك. تاخدها؟</div>
+    <div class="exitbtns">
+      <button class="exitbtn no" id="giftNo">لا</button>
+      <button class="exitbtn yes" id="giftYes">نعم</button>
+    </div>
+  </div>
+</div>
+
 <div class="exitdlg" id="exitDlg">
   <div class="exitcard">
     <div class="exitt">هل تريد الخروج؟</div>
@@ -1217,6 +1246,25 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
       <button class="exitbtn no" id="exitNo">لا</button>
       <button class="exitbtn yes" id="exitYes">نعم</button>
     </div>
+  </div>
+</div>
+
+<div class="sheet" id="askSheet">
+  <div class="sheet-top">
+    <button class="back" id="closeAsk" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="sheet-title">اسأل عن ذكر</div>
+  </div>
+  <div class="sheet-body">
+    <div class="hint">اكتب الموقف بكلامك: مسافر، مهموم، صاحي من النوم، داخل على مقابلة… وهجيبلك الذكر من حصن المسلم زي ما هو.</div>
+    <input type="text" id="askInput" placeholder="مثلاً: مسافر بكرة الصبح">
+    <div class="chips3" id="askChips" style="margin-top:10px">
+      <button data-q="مسافر">مسافر</button>
+      <button data-q="مهموم">مهموم</button>
+      <button data-q="صاحي من النوم">صاحي من النوم</button>
+      <button data-q="داخل على مقابلة">داخل على مقابلة</button>
+      <button data-q="قبل النوم">قبل النوم</button>
+    </div>
+    <div id="askList" style="margin-top:12px"></div>
   </div>
 </div>
 
@@ -1849,6 +1897,7 @@ function autoAdvance(){
       return;
     }
     /* last one in this set */
+    S.sets = (S.sets || 0) + 1;
     if(VIEW_NAME) toast("خلصت " + VIEW_NAME + " كاملة");
     else toast("خلصت المجموعة");
     vib([20,60,20,60,160]);
@@ -4082,6 +4131,298 @@ $("ptBefore").addEventListener("click", function(e){
 });
 $("ptNotifyBtn").addEventListener("click", askNotify);
 $("qiblaBtn").addEventListener("click", function(){ vib(6); openQibla(); });
+/* ---------- اسأل عن ذكر: a situation in his words -> the chapter in حصن المسلم ---------- */
+var ASKMAP = [
+  { k:["مسافر","سفر","مطار","طايرة","طيارة","رايح بلد","مسافرة","السفر"], ci:95 },
+  { k:["ركوب","عربية","سيارة","أتوبيس","قطر","دابة","مركب"], ci:94 },
+  { k:["مهموم","هم","حزن","زعلان","ضايق","مضايق","مخنوق","كئيب"], ci:33 },
+  { k:["كرب","مكروب","ضيق","شدة","مشكلة","ورطة"], ci:34 },
+  { k:["خوف","خايف","مرعوب","فزع"], ci:125 },
+  { k:["مقابلة","انترفيو","امتحان","صعب عليّ","مش قادر","اتصعب"], ci:42 },
+  { k:["دين","مديون","قرض","فلوس","محتاج"], ci:40 },
+  { k:["وسواس","وسوسة","شيطان"], ci:39 },
+  { k:["صاحي","صحيت","الاستيقاظ","من النوم","قمت من النوم"], ci:0 },
+  { k:["قبل النوم","النوم","بنام","أنام","نوم"], ci:27 },
+  { k:["خارج من البيت","بخرج","خروج من البيت","نازل من البيت"], ci:9 },
+  { k:["داخل البيت","رجعت البيت","داخل المنزل"], ci:10 },
+  { k:["المسجد","الجامع","مسجد"], ci:12 },
+  { k:["الخلاء","الحمام","التواليت"], ci:5 },
+  { k:["وضوء","أتوضأ","الوضوء"], ci:8 },
+  { k:["أكل","الطعام","قبل الأكل","باكل"], ci:68 },
+  { k:["بعد الأكل","خلصت أكل","شبعت"], ci:69 },
+  { k:["عطس","عطسة","عطست"], ci:76 },
+  { k:["غضب","غضبان","متضايق من حد","عصبي"], ci:81 },
+  { k:["مريض","مرض","وجع","تعبان"], ci:48 },
+  { k:["مطر","بتمطر","شتا"], ci:63 },
+  { k:["ريح","هوا","عاصفة"], ci:60 },
+  { k:["رعد","برق"], ci:61 },
+  { k:["مصيبة","حد مات","وفاة","مات"], ci:52 },
+  { k:["السوق","داخل السوق","سوق"], ci:97 },
+  { k:["فرح","خبر حلو","يسر","نجحت"], ci:105 },
+  { k:["زواج","جواز","اتجوزت"], ci:78 },
+  { k:["ثوب جديد","هدوم جديدة","لبس جديد"], ci:2 },
+  { k:["هلال","شهر جديد","رمضان"], ci:66 },
+  { k:["حج","عمرة","إحرام"], ci:114 }
+];
+function askNorm(s){
+  s = recNorm(s || "");
+  return s.replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\s+/g, " ").trim();
+}
+function askSearch(q){
+  var nq = askNorm(q);
+  if(!nq) return [];
+  var hits = [];
+  ASKMAP.forEach(function(m){
+    var best = 0;
+    m.k.forEach(function(k){
+      var nk = askNorm(k);
+      if(nq.indexOf(nk) >= 0 || nk.indexOf(nq) >= 0){
+        best = Math.max(best, nk.length);
+      }
+    });
+    if(best) hits.push({ ci:m.ci, score:best, w:2 });
+  });
+  /* also match the chapter names themselves */
+  HISN.forEach(function(ch, i){
+    var nt = askNorm(ch.n);
+    if(nt.indexOf(nq) >= 0 || nq.indexOf(nt) >= 0) hits.push({ ci:i, score:nt.length, w:1 });
+  });
+  var seen = {}, out = [];
+  hits.sort(function(a,b){ return (b.w - a.w) || (b.score - a.score); });
+  hits.forEach(function(h){ if(!seen[h.ci]){ seen[h.ci] = 1; out.push(h.ci); } });
+  return out;
+}
+function renderAsk(q){
+  var box = $("askList"); if(!box) return;
+  box.innerHTML = "";
+  var found = askSearch(q);
+  if(!q || !askNorm(q)) return;
+  if(!found.length){
+    var e = document.createElement("div"); e.className = "hint";
+    e.textContent = "مفيش ذكر مطابق للكلام ده. مفيش حاجة هتتألف من عندي — جرّب كلمة تانية، أو اختار من أذكار المواقف.";
+    box.appendChild(e);
+    return;
+  }
+  var head = document.createElement("div"); head.className = "hint";
+  head.textContent = "أقرب ذكر من حصن المسلم:";
+  box.appendChild(head);
+  found.slice(0, 4).forEach(function(ci){
+    var ch = HISN[ci]; if(!ch) return;
+    var row = document.createElement("div");
+    row.className = "row-item"; row.setAttribute("role","button");
+    var main = document.createElement("span"); main.className = "rmain";
+    var t = document.createElement("span"); t.className = "rt"; t.textContent = ch.n;
+    var sub = document.createElement("span"); sub.className = "rsub";
+    sub.textContent = ar(ch.it.length) + (ch.it.length === 1 ? " ذكر" : " أذكار") + " · حصن المسلم";
+    main.appendChild(t); main.appendChild(sub);
+    var go = document.createElement("span"); go.className = "rc"; go.textContent = "›";
+    row.appendChild(main); row.appendChild(go);
+    row.addEventListener("click", function(){
+      $("askSheet").classList.remove("open");
+      vib(8);
+      setTimeout(function(){ openChapter(ci); }, 170);
+    });
+    box.appendChild(row);
+  });
+}
+$("askBtn").addEventListener("click", function(){
+  $("askSheet").classList.add("open");
+  vib(8);
+  var inp = $("askInput");
+  if(inp){ inp.value = ""; }
+  $("askList").innerHTML = "";
+  setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 250);
+});
+$("closeAsk").addEventListener("click", function(){ $("askSheet").classList.remove("open"); });
+$("askInput").addEventListener("input", function(){ renderAsk(this.value); });
+$("askChips").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-q]"); if(!b) return;
+  var q = b.getAttribute("data-q");
+  $("askInput").value = q;
+  renderAsk(q);
+  vib(6);
+});
+
+/* ---------- سجل الأثر: a shareable report ---------- */
+function periodDays(period){
+  if(period === "year") return 365;
+  if(period === "month") return 30;
+  return 7;
+}
+function reportStats(period){
+  var n = periodDays(period), total = 0, days = 0, best = 0;
+  var t = new Date(); t.setHours(12,0,0,0);
+  for(var i = 0; i < n; i++){
+    var d = new Date(t.getTime()); d.setDate(t.getDate() - i);
+    var v = S.log[dayKey(d)] || 0;
+    total += v;
+    if(v > 0) days++;
+    if(v > best) best = v;
+  }
+  return { total:total, days:days, best:best, streak:streak(), sets:(S.sets || 0) };
+}
+function drawReport(period){
+  var st = reportStats(period);
+  var W = 1080, H = 1350;
+  var c = document.createElement("canvas"); c.width = W; c.height = H;
+  var g = c.getContext("2d");
+  g.fillStyle = "#f7f2e7"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#14513c"; g.fillRect(0, 0, W, 14);
+  g.fillStyle = "#c9a227"; g.fillRect(0, 14, W, 4);
+  g.direction = "rtl"; g.textAlign = "right";
+  g.fillStyle = "#14513c";
+  g.font = "bold 62px system-ui, sans-serif";
+  g.fillText("سبحة", W - 90, 150);
+  g.fillStyle = "#c9a227";
+  g.font = "bold 40px system-ui, sans-serif";
+  var per = period === "year" ? "سنة" : (period === "month" ? "شهر" : "أسبوع");
+  g.fillText("سجل الأثر · آخر " + per, W - 90, 214);
+  var rows = [
+    ["تسبيح", st.total],
+    ["يوم فيه ذكر", st.days],
+    ["أطول سلسلة أيام", st.streak],
+    ["أكتر يوم", st.best],
+    ["أذكار خلصتها", st.sets]
+  ];
+  var y = 330;
+  rows.forEach(function(r){
+    g.fillStyle = "#fffdf7";
+    g.fillRect(90, y - 58, W - 180, 108);
+    g.strokeStyle = "#e7dfcd"; g.lineWidth = 2; g.strokeRect(90, y - 58, W - 180, 108);
+    g.fillStyle = "#7d8b83"; g.font = "bold 34px system-ui, sans-serif";
+    g.fillText(r[0], W - 130, y + 6);
+    g.fillStyle = "#14513c"; g.font = "bold 52px system-ui, sans-serif";
+    g.textAlign = "left";
+    g.fillText(ar(r[1]), 130, y + 12);
+    g.textAlign = "right";
+    y += 140;
+  });
+  var d = new Date();
+  g.textAlign = "right";
+  g.fillStyle = "#7d8b83"; g.font = "28px system-ui, sans-serif";
+  g.fillText(ar(d.getDate()) + " / " + ar(d.getMonth() + 1) + " / " + ar(d.getFullYear()), W - 90, H - 60);
+  g.textAlign = "center";
+  g.fillStyle = "#c9a227"; g.font = "bold 30px system-ui, sans-serif";
+  g.fillText("صدقة جارية نسألكم الدعاء", W / 2, H - 56);
+  g.textAlign = "right";
+  return c;
+}
+function saveOrShareCanvas(canvas, name){
+  canvas.toBlob(function(blob){
+    if(!blob){ toast("مش قادر أطلع الصورة"); return; }
+    var file = null;
+    try{ file = new File([blob], name, { type:"image/png" }); }catch(e){}
+    if(file && navigator.canShare && navigator.canShare({ files:[file] }) && navigator.share){
+      navigator.share({ files:[file], title:"سجل الأثر" }).catch(function(){});
+      return;
+    }
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 800);
+    toast("اتحفظت الصورة في التنزيلات");
+  }, "image/png");
+}
+$("reportBtn").addEventListener("click", function(){
+  vib(8);
+  var period = (S.range === "month" || S.range === "year") ? S.range : "week";
+  var c = drawReport(period);
+  saveOrShareCanvas(c, "tasbih-report.png");
+});
+
+/* ---------- أهدي السبحة: a link carrying his own adhkar and settings ---------- */
+function b64e(s){
+  return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function b64d(s){
+  s = s.replace(/-/g, "+").replace(/_/g, "/");
+  while(s.length % 4) s += "=";
+  return decodeURIComponent(escape(atob(s)));
+}
+function giftPayload(){
+  var custom = (S.custom || []).map(function(c){
+    return { t:c.t, title:c.title || "", target:c.target || 1 };
+  });
+  return {
+    v: 1,
+    custom: custom,
+    set: {
+      target: S.target, dhikrName: S.dhikrName, design: S.design, mode: S.mode,
+      hspeed: S.hspeed, city: S.city, padj: S.padj || {}, pbefore: S.pbefore,
+      mset: S.mset || null, goal: S.goal
+    }
+  };
+}
+function giftLink(){
+  var base = location.origin && location.origin !== "null" ? location.origin + location.pathname : location.href.split("#")[0];
+  return base + "#gift=" + b64e(JSON.stringify(giftPayload()));
+}
+$("giftBtn").addEventListener("click", function(){
+  vib(8);
+  var link = giftLink();
+  var out = $("giftOut");
+  if(out){ out.style.display = ""; out.textContent = link; }
+  if(navigator.share){
+    navigator.share({ title:"سبحة", text:"خد أذكاري وإعداداتي على السبحة:", url:link }).catch(function(){});
+    return;
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(link).then(function(){ toast("اتنقل اللينك — ابعته لأي حد"); }).catch(function(){ toast(link.slice(0, 70) + "…"); });
+      return;
+    }
+  }catch(e){}
+  toast("المشاركة مش متاحة، هتلاقي اللينك في العنوان");
+});
+function applyGift(payload){
+  var added = 0;
+  (payload.custom || []).forEach(function(c){
+    if(!c || !c.t) return;
+    var exists = (S.custom || []).some(function(x){ return recNorm(x.t) === recNorm(c.t); });
+    if(exists) return;
+    S.custom.push({ id:"cu" + Date.now() + Math.floor(Math.random() * 999), t:c.t, title:c.title || "", target:c.target || 1 });
+    added++;
+  });
+  var st = payload.set || {};
+  if(typeof st.target === "number") S.target = st.target;
+  if(st.dhikrName) S.dhikrName = st.dhikrName;
+  if(st.design === "a" || st.design === "b") S.design = st.design;
+  if(st.mode === "light" || st.mode === "dark") S.mode = st.mode;
+  if(st.hspeed) S.hspeed = st.hspeed;
+  if(st.city) S.city = st.city;
+  if(st.padj && typeof st.padj === "object") S.padj = st.padj;
+  if(typeof st.pbefore === "number") S.pbefore = st.pbefore;
+  if(st.mset && typeof st.mset === "object") S.mset = st.mset;
+  if(typeof st.goal === "number") S.goal = st.goal;
+  save();
+  try{ applyTheme(); buildDhikrChips(); recomputePrayers(); paintAdhCards(); }catch(e){}
+  toast(added ? ("اتضافت " + ar(added) + " أذكار وإعدادات صاحب اللينك") : "اتطبقت الإعدادات");
+}
+function giftCheck(){
+  var h = location.hash || "";
+  var i = h.indexOf("#gift=");
+  if(i < 0) return;
+  var raw = h.slice(i + 6);
+  try{
+    var payload = JSON.parse(b64d(raw));
+    try{ history.replaceState(history.state, "", location.pathname + location.search); }catch(e){ location.hash = ""; }
+    showGiftAsk(payload);
+  }catch(e){}
+}
+function showGiftAsk(payload){
+  var d = $("giftDlg");
+  if(!d) return;
+  var n = (payload.custom || []).length;
+  $("giftText").textContent = n === 0
+    ? "وصلتك إعدادات من صاحب اللينك. تاخدها؟"
+    : (n === 1 ? "وصلك ذكر خاص وإعدادات من صاحب اللينك. تاخدها؟"
+               : ("وصلتك " + ar(n) + " أذكار خاصة وإعدادات من صاحب اللينك. تاخدها؟"));
+  d.classList.add("show");
+  $("giftYes").onclick = function(){ d.classList.remove("show"); applyGift(payload); vib(20); };
+  $("giftNo").onclick = function(){ d.classList.remove("show"); };
+}
+
 $("impInput").addEventListener("change", function(){
   if(this.files && this.files.length) importFiles(this.files);
   this.value = "";
@@ -4161,6 +4502,7 @@ $("exitYes").addEventListener("click", function(){
   }, 160);
 });
 ensureGuard();
+try{ giftCheck(); }catch(e){}
 [["acMorning","morning"],["acEvening","evening"]].forEach(function(pair){
   var el = $(pair[0]);
   if(el) el.addEventListener("click", function(){ openSection(pair[1]); });
