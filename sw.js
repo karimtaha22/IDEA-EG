@@ -1,5 +1,5 @@
 /* سبحة — offline shell */
-var CACHE = "tasbih-v3";
+var CACHE = "tasbih-2026-12-25-0605";
 var ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 self.addEventListener("install", function(e){

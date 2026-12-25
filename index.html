@@ -1272,7 +1272,8 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
       <button data-q="saved">المحفوظة <span id="savedCount">٠</span></button>
     </div>
     <div class="sgrid" id="sgrid"></div>
-    <div class="reclist" id="savedList" style="display:none"></div>
+    <input type="file" id="impInput" accept="audio/*" multiple style="display:none">
+<div class="reclist" id="savedList" style="display:none"></div>
     <div class="qnote">الصوت من mp3quran.net · السور المحفوظة بتشتغل من غير نت · الأذكار والعداد أوفلاين</div>
   </div>
   <div class="player" id="player">
@@ -2365,6 +2366,7 @@ var ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13
 var ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.2"/></svg>';
 var ICON_DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg>';
 var QR = { rec: (typeof S.qrec === "number" ? S.qrec : 0), cur: 0, audio: null, on: false, built: false, dl: {}, saved: false, urls: [] };
+QR.label = ""; QR.imp = null;
 var QRQ = [];          /* the selection's play order */
 var SEL = { on:false, keys:{} };
 var SAVED_LIVE = [], SAVED_GHOSTS = [], DEL_ARM = 0, GHQ = [];
@@ -2411,6 +2413,7 @@ function qaudio(){
 function qNext(){
   if(QRQ.length){
     var nx = QRQ.shift();
+    if(nx && nx.imp){ playFile(nx.imp, true); return; }
     if(nx){
       if(nx.recI !== QR.rec){
         QR.rec = nx.recI; S.qrec = nx.recI; S.qrecn = RECITERS[nx.recI] ? RECITERS[nx.recI].n : ""; save();
@@ -2430,8 +2433,9 @@ function paintPlay(){
   $("miniPlay").innerHTML = ic;
   var inQ = $("quranSheet").classList.contains("open");
   $("mini").classList.toggle("on", QR.on && !inQ);
-  $("miniName").textContent = QR.cur ? (SURAHS[QR.cur-1].n + " · " + RECITERS[QR.rec].n) : "";
-  $("pName").textContent = QR.cur ? (SURAHS[QR.cur-1].n + " · " + RECITERS[QR.rec].n) : "—";
+  var lbl = QR.label || (QR.cur ? (SURAHS[QR.cur-1].n + " · " + RECITERS[QR.rec].n) : "");
+  $("miniName").textContent = lbl;
+  $("pName").textContent = lbl || "—";
   var items = document.querySelectorAll("#sgrid .sitem");
   for(var i=0;i<items.length;i++){
     items[i].classList.toggle("playing", QR.cur === parseInt(items[i].getAttribute("data-n"),10));
@@ -2454,6 +2458,7 @@ function setMediaSession(){
 function playSurah(n, fromSaved, keepQueue){
   if(!n || n < 1 || n > 114) return;
   if(!keepQueue) QRQ.length = 0;
+  QR.label = ""; QR.imp = null;
   if(typeof RADIO !== "undefined" && RADIO.on){ radioStop(); }
   var a = qaudio();
   QR.cur = n;
@@ -2480,6 +2485,56 @@ function playSurah(n, fromSaved, keepQueue){
     if(rec && rec.blob){ var u = URL.createObjectURL(rec.blob); QR.urls.push(u); start(u, true); }
     else start(qurl(n), false);
   }).catch(function(){ start(qurl(n), false); });
+}
+function playFile(rec, keepQueue){
+  if(!rec || !rec.blob) return;
+  if(typeof RADIO !== "undefined" && RADIO.on){ radioStop(); }
+  if(!keepQueue) QRQ.length = 0;
+  var a = qaudio();
+  QR.cur = 0; QR.imp = rec; QR.label = rec.name + " · ملف من الموبايل";
+  $("player").classList.add("on");
+  $("pSeek").value = 0; $("pCur").textContent = "٠:٠٠"; $("pDur").textContent = "٠:٠٠";
+  var u = URL.createObjectURL(rec.blob); QR.urls.push(u);
+  a.src = u; QR.saved = true;
+  try{
+    if(navigator.mediaSession && typeof MediaMetadata !== "undefined"){
+      navigator.mediaSession.metadata = new MediaMetadata({ title: rec.name, artist: "ملف من الموبايل", album: "سبحة" });
+      navigator.mediaSession.playbackState = "playing";
+    }
+  }catch(e){}
+  paintPlay(); vib(10);
+  var p = a.play();
+  if(p && p.catch) p.catch(function(){ toast("مش قادر يشغّل الملف ده"); });
+  renderSaved();
+}
+function impKey(f){
+  var base = (f.name || "ملف").replace(/\.[^.]+$/, "").toLowerCase().replace(/\s+/g, " ").trim();
+  return "imp:" + base + ":" + f.size + ":" + (f.lastModified || 0);
+}
+function importFiles(files){
+  var arr = [];
+  for(var i = 0; i < files.length; i++) arr.push(files[i]);
+  if(!arr.length) return;
+  var ok = 0, dup = 0, i = 0;
+  function next(){
+    if(i >= arr.length){
+      renderSaved(); paintAvail();
+      if(ok && dup) toast("اتضافت " + ar(ok) + " سورة · " + ar(dup) + " كانت موجودة أصلاً");
+      else if(ok) toast("اتضافت " + ar(ok) + " سورة من الموبايل");
+      else if(dup) toast("الملفات دي مضافة عندك خلاص");
+      return;
+    }
+    var f = arr[i++];
+    var key = impKey(f);
+    idbGet(key).then(function(ex){
+      if(ex){ dup++; next(); return; }
+      var base = (f.name || "ملف").replace(/\.[^.]+$/, "");
+      idbPut({ key:key, imp:true, recI:-1, rec:"ملف من الموبايل", n:0, name:base, size:f.size, at:Date.now(), blob:f, fname:f.name })
+        .then(function(){ ok++; next(); })
+        .catch(function(){ next(); });
+    }).catch(function(){ next(); });
+  }
+  next();
 }
 function togglePlay(){
   var a = qaudio();
@@ -2882,8 +2937,8 @@ function toggleSel(key){
 function playSelected(){
   var list = selRecs();
   if(!list.length){ toast("اختار سورة الأول"); return; }
-  QRQ = list.slice(1).map(function(r){ return { recI:r.recI, n:r.n, name:r.name }; });
-  playSaved(list[0], true);
+  QRQ = list.slice(1).map(function(r){ return r.imp ? { imp:r } : { recI:r.recI, n:r.n, name:r.name }; });
+  if(list[0].imp) playFile(list[0], true); else playSaved(list[0], true);
   toast("بنشغّل " + ar(list.length) + " سورة بالترتيب");
   SEL.on = false; SEL.keys = {};
   renderSaved();
@@ -2966,7 +3021,7 @@ function stepGhost(){
 }
 function svRow(rec, isGhost){
   var row = document.createElement("div");
-  var playing = QR.cur === rec.n && QR.saved && QR.rec === rec.recI;
+  var playing = rec.imp ? (QR.imp && QR.imp.key === rec.key && QR.on) : (QR.cur === rec.n && QR.saved && QR.rec === rec.recI);
   row.className = "svitem" + (playing ? " playing" : "") + (isGhost ? " ghost" : "") + (SEL.keys[rec.key] ? " picked" : "");
   if(!isGhost && SEL.on){
     var box = document.createElement("button");
@@ -2982,6 +3037,10 @@ function svRow(rec, isGhost){
     play.innerHTML = (QR.cur === rec.n && QR.on && QR.saved) ? ICON_PAUSE : ICON_PLAY;
     play.setAttribute("aria-label","تشغيل");
     play.addEventListener("click", function(){
+      if(rec.imp){
+        if(QR.imp && QR.imp.key === rec.key && QR.on){ togglePlay(); return; }
+        playFile(rec); return;
+      }
       if(QR.cur === rec.n && QR.saved){ togglePlay(); return; }
       playSaved(rec);
     });
@@ -3020,7 +3079,7 @@ function renderSaved(){
     var live = [], ghosts = [], seen = {};
     rows.forEach(function(r){
       if(!r) return;
-      var k = r.recI + ":" + r.n;
+      var k = r.imp ? (r.key || ("imp:" + r.name)) : (r.recI + ":" + r.n);
       r.key = k; seen[k] = true;
       if(r.blob && r.blob.size > 0) live.push(r); else ghosts.push(r);
     });
@@ -3054,6 +3113,12 @@ function renderSaved(){
       vib(8); renderSaved();
     });
     bar.appendChild(pick);
+    if(!SEL.on){
+      var imp = document.createElement("button");
+      imp.className = "svb"; imp.textContent = "استيراد";
+      imp.addEventListener("click", function(){ var f = $("impInput"); if(f){ f.value = ""; f.click(); } });
+      bar.appendChild(imp);
+    }
     if(SEL.on){
       var n = selKeys().length;
       var go = document.createElement("button");
@@ -4007,10 +4072,28 @@ $("ptBefore").addEventListener("click", function(e){
 });
 $("ptNotifyBtn").addEventListener("click", askNotify);
 $("qiblaBtn").addEventListener("click", function(){ vib(6); openQibla(); });
+$("impInput").addEventListener("change", function(){
+  if(this.files && this.files.length) importFiles(this.files);
+  this.value = "";
+});
 
 /* ---------- hardware back: step back inside the app, ask before leaving ---------- */
 var BACK = { exiting:false, guard:0 };
-function backPush(){ try{ history.pushState({ tasbih:1 }, ""); BACK.guard++; }catch(e){} }
+function isStandalone(){
+  try{
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  }catch(e){ return false; }
+}
+function backPush(){
+  try{ history.pushState({ tasbih:1 }, ""); BACK.guard++; }catch(e){}
+}
+/* the guard can be consumed (a standalone window has almost no history), so put it back */
+function ensureGuard(){
+  try{
+    if(!(history.state && history.state.tasbih)) backPush();
+    if(!(history.state && history.state.tasbih)) backPush();
+  }catch(e){}
+}
 function backTopSheet(){
   var all = document.querySelectorAll(".sheet.open");
   if(!all.length) return null;
@@ -4039,40 +4122,37 @@ function hideExit(){
 function backStep(){
   if(BACK.exiting) return;
   var sh = backTopSheet();
-  if(sh){ backCloseSheet(sh); backPush(); return; }
-  if(S.view && S.view !== "home"){ showView("home"); backPush(); return; }
-  if($("exitDlg") && $("exitDlg").classList.contains("show")) return;
+  if(sh){ backCloseSheet(sh); ensureGuard(); return; }
+  if(S.view && S.view !== "home"){ showView("home"); ensureGuard(); return; }
+  if($("exitDlg") && $("exitDlg").classList.contains("show")){ ensureGuard(); return; }
   askExit();
-  backPush();
+  ensureGuard();
 }
 window.addEventListener("popstate", function(){ backStep(); });
-$("exitNo").addEventListener("click", function(){ hideExit(); vib(8); });
+window.addEventListener("pageshow", function(){ if(!BACK.exiting) ensureGuard(); });
+window.addEventListener("focus", function(){ if(!BACK.exiting) ensureGuard(); });
+document.addEventListener("visibilitychange", function(){ if(!document.hidden && !BACK.exiting) ensureGuard(); });
+/* any sheet opening or closing can consume history in a standalone window: keep the guard fresh */
+try{
+  new MutationObserver(function(){ if(!BACK.exiting) ensureGuard(); }).observe(document.body, { attributes:true, attributeFilter:["class"], subtree:true });
+}catch(e){}
+$("exitNo").addEventListener("click", function(){ hideExit(); vib(8); ensureGuard(); });
 $("exitYes").addEventListener("click", function(){
   hideExit();
   BACK.exiting = true;
   try{ window.close(); }catch(e){}
   setTimeout(function(){
-    try{ history.go(-2); }catch(e){}
-    setTimeout(function(){ BACK.exiting = false; }, 400);
-  }, 140);
+    try{ history.go(-(history.length || 1)); }catch(e){}
+    setTimeout(function(){ BACK.exiting = false; }, 500);
+  }, 160);
 });
-backPush();
+ensureGuard();
 [["acMorning","morning"],["acEvening","evening"]].forEach(function(pair){
   var el = $(pair[0]);
   if(el) el.addEventListener("click", function(){ openSection(pair[1]); });
 });
 
-/* ---------- manifest + init ---------- */
-try{
-  var icon = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#0a0c0e"/><circle cx="256" cy="256" r="150" fill="none" stroke="#c8a86b" stroke-width="14"/><circle cx="256" cy="106" r="26" fill="#c8a86b"/><circle cx="406" cy="256" r="26" fill="#2a3441"/><circle cx="256" cy="406" r="26" fill="#2a3441"/><circle cx="106" cy="256" r="26" fill="#2a3441"/></svg>');
-  var link = document.createElement("link"); link.rel = "icon"; link.href = icon; document.head.appendChild(link);
-  var alink = document.createElement("link"); alink.rel = "apple-touch-icon"; alink.href = icon; document.head.appendChild(alink);
-  var mf = {name:"سبحة", short_name:"سبحة", start_url:location.href, display:"standalone", dir:"rtl", lang:"ar", background_color:"#0a0c0e", theme_color:"#0a0c0e", icons:[{src:icon, sizes:"512x512", type:"image/svg+xml"}]};
-  var ml = document.createElement("link"); ml.rel = "manifest";
-  ml.href = URL.createObjectURL(new Blob([JSON.stringify(mf)], {type:"application/manifest+json"}));
-  document.head.appendChild(ml);
-}catch(e){}
-
+/* ---------- init ---------- */
 applyTheme();
 buildTabs();
 renderList();
