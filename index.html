@@ -477,6 +477,14 @@ body[data-design="b"] .stage{overflow:hidden;}
 .hspd button{border:0;background:transparent;font-family:inherit;font-size:10.5px;font-weight:700;
   color:var(--dim);padding:4px 9px;border-radius:999px;line-height:1.1;}
 .hspd button.on{background:var(--green);color:#fff;}
+.hcard .hmarq-win{position:static;height:auto;overflow:visible;padding:2px 0 0;}
+.hcard .hmarq-t{position:static;white-space:normal;transform:none!important;line-height:1.95;font-size:15px;display:block;}
+.src-line{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);
+  font-size:11px;color:var(--dim);line-height:1.7;}
+.hsrc-line{margin-top:8px;font-size:11.5px;font-weight:700;color:var(--gold);letter-spacing:.2px;}
+.hnext{border:0;background:var(--bg2);color:var(--green);font-family:inherit;font-size:11.5px;font-weight:800;
+  border-radius:999px;padding:7px 12px;cursor:pointer;}
+body[data-mode="dark"] .hnext{background:rgba(255,255,255,.08);color:var(--gold);}
 .hmarq-win{position:relative;height:46px;overflow:hidden;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
   mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);}
@@ -538,6 +546,7 @@ body[data-design="b"] .exitbtn.yes{background:var(--gold);color:#17251f;border-c
 .credit{margin:24px 0 8px;padding-top:16px;border-top:1px solid var(--line);text-align:center;}
 .credit-line{display:inline-block;font-size:11.5px;font-weight:700;color:var(--green);text-decoration:none;direction:ltr;letter-spacing:.2px;}
 .credit-ar{font-size:13.5px;font-weight:800;color:var(--gold);margin-top:7px;}
+.btn.off,.btn:disabled{opacity:.55;box-shadow:none;cursor:default;}
 .verline{display:flex;align-items:center;justify-content:center;gap:6px;font-size:10.5px;color:var(--dim);
   margin:18px 0 6px;letter-spacing:.2px;opacity:.85;}
 .verline b{font-weight:600;}
@@ -833,45 +842,6 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
   </header>
 
   <section class="view on" id="viewHome">
-    <div class="verse">
-      <div class="verse-art">
-        <svg viewBox="0 0 46 52" fill="none">
-          <path d="M23 3c-6 3-9 7-9 12v30h18V15c0-5-3-9-9-12z" fill="#0f4030"/>
-          <path d="M23 3c-6 3-9 7-9 12v30h18V15c0-5-3-9-9-12z" stroke="#c9a227" stroke-width="1.3"/>
-          <path d="M23 16v22M15.5 27c3.5 1.8 5 3.6 7.5 7 2.5-3.4 4-5.2 7.5-7" stroke="#e5efe7" stroke-width="1.3" stroke-linecap="round"/>
-          <circle cx="23" cy="10" r="2.2" fill="#c9a227"/>
-          <path d="M11 45h24" stroke="#c9a227" stroke-width="1.4" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <div class="verse-body">
-        <div class="verse-k">آية اليوم</div>
-        <div class="verse-t" id="verseText"></div>
-        <div class="verse-ref" id="verseRef"></div>
-      </div>
-      <button class="vshare" id="verseShare" aria-label="تصدير آية اليوم">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="6" r="2.4"/><circle cx="7" cy="12" r="2.4"/><circle cx="17" cy="18" r="2.4"/><path d="M9.2 10.9l5.6-3.3M9.2 13.1l5.6 3.3"/></svg>
-      </button>
-    </div>
-    <div class="vcat" id="vcat"></div>
-    <button class="prayer-card" id="prayerCard" type="button">
-      <span class="pcmain">
-        <span class="pcname" id="pcName">الصلاة الجاية</span>
-        <span class="pctime" id="pcTime">—</span>
-        <span class="pccount" id="pcCount"></span>
-      </span>
-      <span class="pcside"><span class="pccity" id="pcCity"></span><span class="pcgo">المواقيت والقبلة ›</span></span>
-    </button>
-
-    <button class="post-card" id="postCard" type="button" style="display:none">
-      <span class="postmain">
-        <span class="postname" id="postName">أذكار بعد الصلاة</span>
-        <span class="postsub" id="postSub"></span>
-      </span>
-      <span class="poststate" id="postState">ابدأ</span>
-    </button>
-
-    <div class="pillwrap"><div class="pill" id="dhikrPill"><span id="pillLabel">سبحان الله</span><span class="pill-en" id="pillEn">Glory be to Allah</span></div></div>
-
     <section class="stage" id="stage">
       <svg class="arch" viewBox="0 0 320 320" aria-hidden="true">
         <path d="M160 26c-50 0-82 32-82 80v156h164V106c0-48-32-80-82-80z" fill="none" stroke="url(#gGold)" stroke-width="1.3" opacity=".55"/>
@@ -944,6 +914,45 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
       </button>
     </div>
 
+    <div class="verse">
+      <div class="verse-art">
+        <svg viewBox="0 0 46 52" fill="none">
+          <path d="M23 3c-6 3-9 7-9 12v30h18V15c0-5-3-9-9-12z" fill="#0f4030"/>
+          <path d="M23 3c-6 3-9 7-9 12v30h18V15c0-5-3-9-9-12z" stroke="#c9a227" stroke-width="1.3"/>
+          <path d="M23 16v22M15.5 27c3.5 1.8 5 3.6 7.5 7 2.5-3.4 4-5.2 7.5-7" stroke="#e5efe7" stroke-width="1.3" stroke-linecap="round"/>
+          <circle cx="23" cy="10" r="2.2" fill="#c9a227"/>
+          <path d="M11 45h24" stroke="#c9a227" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="verse-body">
+        <div class="verse-k">آية اليوم</div>
+        <div class="verse-t" id="verseText"></div>
+        <div class="verse-ref" id="verseRef"></div>
+      </div>
+      <button class="vshare" id="verseShare" aria-label="تصدير آية اليوم">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="6" r="2.4"/><circle cx="7" cy="12" r="2.4"/><circle cx="17" cy="18" r="2.4"/><path d="M9.2 10.9l5.6-3.3M9.2 13.1l5.6 3.3"/></svg>
+      </button>
+    </div>
+    <div class="vcat" id="vcat"></div>
+    <button class="prayer-card" id="prayerCard" type="button">
+      <span class="pcmain">
+        <span class="pcname" id="pcName">الصلاة الجاية</span>
+        <span class="pctime" id="pcTime">—</span>
+        <span class="pccount" id="pcCount"></span>
+      </span>
+      <span class="pcside"><span class="pccity" id="pcCity"></span><span class="pcgo">المواقيت والقبلة ›</span></span>
+    </button>
+
+    <button class="post-card" id="postCard" type="button" style="display:none">
+      <span class="postmain">
+        <span class="postname" id="postName">أذكار بعد الصلاة</span>
+        <span class="postsub" id="postSub"></span>
+      </span>
+      <span class="poststate" id="postState">ابدأ</span>
+    </button>
+
+    <div class="pillwrap"><div class="pill" id="dhikrPill"><span id="pillLabel">سبحان الله</span><span class="pill-en" id="pillEn">Glory be to Allah</span></div></div>
+
     <div class="goal" id="goalCard">
       <div class="goal-top"><b>الهدف اليومي</b><span><span id="goalPct" class="goal-pct">٠٪</span> <span id="goalNums">٠ / ١٠٠</span></span></div>
       <div class="goal-bar"><i id="goalFill"></i></div>
@@ -976,15 +985,12 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
   <section class="view" id="viewRadio">
     <div class="radio-wrap">
       <div class="hmarq-top">
-        <span class="hmarq-lab"><span class="hdot"></span>أحاديث صحيحة من صحيح البخاري</span>
-        <span class="hspd" id="hSpd">
-          <button type="button" data-s="slow">بطيء</button>
-          <button type="button" data-s="normal" class="on">عادي</button>
-          <button type="button" data-s="fast">سريع</button>
-        </span>
+        <span class="hmarq-lab"><span class="hdot"></span>حديث من صحيح البخاري</span>
+        <button class="hnext" id="hNext" type="button">حديث تاني ›</button>
       </div>
-      <div class="hmarq" id="hmarq">
+      <div class="hmarq hcard" id="hmarq">
         <div class="hmarq-win" id="hmarqWin"><span class="hmarq-t" id="hmarqT"></span></div>
+        <div class="hsrc-line" id="hSrcLine"></div>
       </div>
       <div class="rdata" id="rData" aria-live="polite"></div>
       <div class="rcard">
@@ -1072,7 +1078,7 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
     <div class="st-wrap"><div class="sheet-title" id="sheetTitle"></div><div class="sheet-en" id="sheetEn"></div></div>
     <button class="sharebtn" id="shareBtn" aria-label="مشاركة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="6" r="2.6"/><circle cx="7" cy="12" r="2.6"/><circle cx="17" cy="18" r="2.6"/><path d="M9.3 10.8l5.4-3.2M9.3 13.2l5.4 3.2"/></svg></button>
   </div>
-  <div class="sheet-body"><p class="dhikr" id="sheetText"></p></div>
+  <div class="sheet-body"><p class="dhikr" id="sheetText"></p><div class="src-line" id="sheetSrc"></div></div>
   <div class="sheet-foot" id="sheetFoot">
     <div class="sheet-count" id="sheetCount">0</div>
     <div class="sheet-sub" id="sheetSub"></div>
@@ -1574,6 +1580,14 @@ function prune(){
 }
 var AR_D = "٠١٢٣٤٥٦٧٨٩";
 function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return AR_D.charAt(+d); }); }
+/* Arabic count agreement: 1, 2, 3–10 and 11+ each take a different form of the noun */
+function arCount(n, one, two, few, many){
+  n = Math.abs(parseInt(n, 10) || 0);
+  if(n === 1) return one;
+  if(n === 2) return two;
+  if(n >= 3 && n <= 10) return ar(n) + " " + few;
+  return ar(n) + " " + many;
+}
 
 /* ---------- theme ---------- */
 function applyTheme(){
@@ -1620,7 +1634,7 @@ function render(){
   var today = S.log[dayKey()] || 0, goal = S.goal || 100;
   $("goalNums").textContent = ar(today) + " / " + ar(goal);
   $("goalFill").style.width = Math.min(100, today / goal * 100).toFixed(1) + "%";
-  $("goalSub").textContent = today >= goal ? "وصلت هدف النهاردة" : ("متبقي " + ar(goal - today));
+  $("goalSub").textContent = today >= goal ? "وصلت هدف النهاردة" : ("متبقي " + arCount(goal - today, "تسبيحة واحدة", "تسبيحتين", "تسبيحات", "تسبيحة"));
   $("pillLabel").textContent = S.dhikrName || "سبحان الله";
   var pe = $("pillEn"); if(pe) pe.textContent = EN[S.dhikrName] || "";
   var pct = Math.min(100, Math.round(today / goal * 100));
@@ -1799,7 +1813,7 @@ function renderChapterList(){
     var main = document.createElement("span"); main.className = "rmain";
     var t = document.createElement("span"); t.className = "rt"; t.textContent = ch.n;
     var sub = document.createElement("span"); sub.className = "rsub";
-    sub.textContent = ar(ch.it.length) + (ch.it.length === 1 ? " ذكر" : " أذكار");
+    sub.textContent = arCount(ch.it.length, "ذكر واحد", "ذكران", "أذكار", "ذكر");
     main.appendChild(t); main.appendChild(sub);
     var num = document.createElement("span"); num.className = "rc"; num.textContent = ar(ci + 1);
     row.appendChild(main); row.appendChild(num);
@@ -1807,10 +1821,12 @@ function renderChapterList(){
     list.appendChild(row);
   });
 }
+var CUR_CH = "";        /* the حصن المسلم chapter a dhikr was opened from, for its source line */
 function openChapter(ci){
   var ch = HISN[ci];
+  CUR_CH = ch.n;
   $("chapterTitle").textContent = ch.n;
-  $("chapterSub").textContent = ar(ch.it.length) + (ch.it.length === 1 ? " ذكر" : " أذكار") + " · حصن المسلم";
+  $("chapterSub").textContent = arCount(ch.it.length, "ذكر واحد", "ذكران", "أذكار", "ذكر") + " · حصن المسلم";
   var box = $("chapterList"); box.innerHTML = "";
   ch.it.forEach(function(it, ii){
     var id = "hm" + ci + "_" + ii;
@@ -1924,12 +1940,25 @@ $("adhClear").addEventListener("click", function(){
 var cur = null, sheetTimer = null;
 var VIEW_ITEMS = [], VIEW_NAME = "";
 function setView(items, name){ VIEW_ITEMS = items || []; VIEW_NAME = name || ""; }
+/* where each set comes from, named the way حصن المسلم names it */
+var SRC_NAME = { morning:"أذكار الصباح", evening:"أذكار المساء", prayer:"أذكار بعد الصلاة", sleep:"أذكار النوم", custom:"أذكارك الخاصة" };
 function openDhikr(it){
   cur = it;
   sheetTitle.textContent = it.title;
   var se = $("sheetEn");
   if(se) se.textContent = EN[it.title] || repText(it.target);
   sheetText.textContent = it.text;
+  var sr = $("sheetSrc");
+  if(sr){
+    var fromChapter = CUR_CH && !(S.section && SRC_NAME[S.section] && !document.getElementById("chapterSheet").classList.contains("open"));
+    if(SRC_NAME[S.section] === "أذكارك الخاصة"){
+      sr.textContent = "من أذكارك الخاصة · راجع النص قبل ما تعتمده";
+    } else if(document.getElementById("chapterSheet").classList.contains("open") && CUR_CH){
+      sr.textContent = "المصدر: حصن المسلم — " + CUR_CH + " · اتأكد من نسختك";
+    } else {
+      sr.textContent = "المصدر: حصن المسلم — " + (SRC_NAME[S.section] || "الأذكار") + " · اتأكد من نسختك";
+    }
+  }
   sheet.classList.add("open");
   renderSheet();
 }
@@ -2022,15 +2051,17 @@ function renderStats(){
   var chartEl = $("chart"), chartX = $("chartX"), rangeSeg = $("rangeSeg");
   if(total === 0){
     $("statToday").innerHTML = ar(0) + " <small>تسبيحة النهاردة</small>";
-    $("statStreak").textContent = "لسه ما فيش بيانات. ابدأ أول تسبيحة وهتلاقي هنا يومك وأسبوعك.";
+    $("statStreak").textContent = "لسه ما فيش بيانات. ابدأ أول تسبيحة من الرئيسية وهتلاقي هنا يومك وأسبوعك.";
     chartEl.style.display = "none"; chartX.style.display = "none"; rangeSeg.style.display = "none";
     $("statTotal").textContent = "";
+    setReportEnabled(false);
     return;
   }
+  setReportEnabled(true);
   chartEl.style.display = "flex"; chartX.style.display = "flex"; rangeSeg.style.display = "flex";
   var s = streak();
-  $("statToday").innerHTML = ar(today) + " <small>تسبيحة النهاردة</small>";
-  $("statStreak").textContent = s >= 2 ? ("وردك متصل " + ar(s) + " أيام ورا بعض.")
+  $("statToday").innerHTML = ar(today) + " <small>" + (today === 1 ? "تسبيحة النهاردة" : (today === 2 ? "تسبيحتان النهاردة" : (today >= 3 && today <= 10 ? "تسبيحات النهاردة" : "تسبيحة النهاردة"))) + "</small>";
+  $("statStreak").textContent = s >= 2 ? ("وردك متصل " + arCount(s, "يوم واحد", "يومين", "أيام", "يومًا") + " ورا بعض.")
     : (s === 1 ? "بدأت النهاردة. كمّل بكرة وتبقى سلسلة." : "لسه ما فيش سلسلة. اتسبّح النهاردة وابدأها.");
   var n = S.range === "month" ? 30 : 7;
   var days = lastDays(n), max = 1;
@@ -2045,7 +2076,7 @@ function renderStats(){
     lab.textContent = S.range === "month" ? (x.d.getDate() % 5 === 0 ? ar(x.d.getDate()) : "") : DAYNAME[x.d.getDay()];
     chartX.appendChild(lab);
   });
-  $("statTotal").textContent = "إجمالي " + ar(total) + " تسبيحة.";
+  $("statTotal").textContent = "إجمالي " + arCount(total, "تسبيحة واحدة", "تسبيحتين", "تسبيحات", "تسبيحة") + ".";
   var rs = rangeSeg.querySelectorAll("button");
   for(var i=0;i<rs.length;i++){ rs[i].classList.toggle("on", rs[i].getAttribute("data-r") === S.range); }
 }
@@ -2444,7 +2475,7 @@ function exportBackup(){
     a.href = u; a.download = "sabha-backup-" + d.getFullYear() + ("0"+(d.getMonth()+1)).slice(-2) + ("0"+d.getDate()).slice(-2) + ".json";
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function(){ URL.revokeObjectURL(u); }, 30000);
-    toast("النسخة الاحتياطية اتحفظت: " + ar(rows.length) + " سورة محفوظة");
+    toast("النسخة الاحتياطية اتحفظت: " + arCount(rows.length, "سورة واحدة", "سورتان", "سور", "سورة") + " محفوظة");
   }).catch(function(){ toast("مش قادر أقرأ المحفوظات"); });
 }
 function importBackup(file){
@@ -2660,8 +2691,8 @@ function importFiles(files){
   function next(){
     if(i >= arr.length){
       renderSaved(); paintAvail();
-      if(ok && dup) toast("اتضافت " + ar(ok) + " سورة · " + ar(dup) + " كانت موجودة أصلاً");
-      else if(ok) toast("اتضافت " + ar(ok) + " سورة من الموبايل");
+      if(ok && dup) toast("اتضافت " + arCount(ok, "سورة واحدة", "سورتان", "سور", "سورة") + " · " + arCount(dup, "واحدة كانت موجودة", "اتنين كانوا موجودين", "كانوا موجودين", "كانوا موجودين") + " أصلاً");
+      else if(ok) toast("اتضافت " + arCount(ok, "سورة واحدة", "سورتان", "سور", "سورة") + " من الموبايل");
       else if(dup) toast("الملفات دي مضافة عندك خلاص");
       return;
     }
@@ -2938,7 +2969,7 @@ function radioStop(){
   RADIO.on = false; paintRadio();
   try{ if(navigator.mediaSession) navigator.mediaSession.playbackState = "paused"; }catch(e){}
 }
-var HADITH = [{"n": 9, "t": "الإِيمَانُ بِضْعٌ وَسِتُّونَ شُعْبَةً، وَالْحَيَاءُ شُعْبَةٌ مِنَ الإِيمَانِ"}, {"n": 13, "t": "لا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ"}, {"n": 38, "t": "مَنْ صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ"}, {"n": 1417, "t": "اتَّقُوا النَّارَ وَلَوْ بِشِقِّ تَمْرَةٍ"}, {"n": 1901, "t": "مَنْ قَامَ لَيْلَةَ الْقَدْرِ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ، وَمَنْ صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ"}, {"n": 2442, "t": "الْمُسْلِمُ أَخُو الْمُسْلِمِ، لاَ يَظْلِمُهُ وَلاَ يُسْلِمُهُ، وَمَنْ كَانَ فِي حَاجَةِ أَخِيهِ كَانَ اللَّهُ فِي حَاجَتِهِ"}, {"n": 2446, "t": "الْمُؤْمِنُ لِلْمُؤْمِنِ كَالْبُنْيَانِ يَشُدُّ بَعْضُهُ بَعْضًا"}, {"n": 5027, "t": "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ"}, {"n": 5353, "t": "السَّاعِي عَلَى الأَرْمَلَةِ وَالْمِسْكِينِ كَالْمُجَاهِدِ فِي سَبِيلِ اللَّهِ، أَوِ الْقَائِمِ اللَّيْلَ الصَّائِمِ النَّهَارَ"}, {"n": 6021, "t": "كُلُّ مَعْرُوفٍ صَدَقَةٌ"}, {"n": 6475, "t": "مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا، أَوْ لِيَصْمُتْ"}, {"n": 6484, "t": "الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ، وَالْمُهَاجِرُ مَنْ هَجَرَ مَا نَهَى اللَّهُ عَنْهُ"}, {"n": 6682, "t": "كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ"}, {"n": 7376, "t": "لاَ يَرْحَمُ اللَّهُ مَنْ لاَ يَرْحَمُ النَّاسَ"}];
+var HADITH = [{"n": 9, "t": "الإِيمَانُ بِضْعٌ وَسِتُّونَ شُعْبَةً، وَالْحَيَاءُ شُعْبَةٌ مِنَ الإِيمَانِ", "r": "أبو هريرة"}, {"n": 13, "t": "لا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ", "r": "أنس بن مالك"}, {"n": 38, "t": "مَنْ صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ", "r": "أبو هريرة"}, {"n": 1417, "t": "اتَّقُوا النَّارَ وَلَوْ بِشِقِّ تَمْرَةٍ", "r": "عدي بن حاتم"}, {"n": 1901, "t": "مَنْ قَامَ لَيْلَةَ الْقَدْرِ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ، وَمَنْ صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ", "r": "أبو هريرة"}, {"n": 2442, "t": "الْمُسْلِمُ أَخُو الْمُسْلِمِ، لاَ يَظْلِمُهُ وَلاَ يُسْلِمُهُ، وَمَنْ كَانَ فِي حَاجَةِ أَخِيهِ كَانَ اللَّهُ فِي حَاجَتِهِ", "r": "عبد الله بن عمر"}, {"n": 2446, "t": "الْمُؤْمِنُ لِلْمُؤْمِنِ كَالْبُنْيَانِ يَشُدُّ بَعْضُهُ بَعْضًا", "r": "أبو موسى الأشعري"}, {"n": 5027, "t": "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ", "r": "عثمان بن عفان"}, {"n": 5353, "t": "السَّاعِي عَلَى الأَرْمَلَةِ وَالْمِسْكِينِ كَالْمُجَاهِدِ فِي سَبِيلِ اللَّهِ، أَوِ الْقَائِمِ اللَّيْلَ الصَّائِمِ النَّهَارَ", "r": "أبو هريرة"}, {"n": 6021, "t": "كُلُّ مَعْرُوفٍ صَدَقَةٌ", "r": "جابر بن عبد الله"}, {"n": 6475, "t": "مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا، أَوْ لِيَصْمُتْ", "r": "أبو هريرة"}, {"n": 6484, "t": "الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ، وَالْمُهَاجِرُ مَنْ هَجَرَ مَا نَهَى اللَّهُ عَنْهُ", "r": "عبد الله بن عمرو"}, {"n": 6682, "t": "كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ", "r": "أبو هريرة"}, {"n": 7376, "t": "لاَ يَرْحَمُ اللَّهُ مَنْ لاَ يَرْحَمُ النَّاسَ", "r": "جرير بن عبد الله"}];
 var HM_SPEED = { slow:19, normal:34, fast:58 };
 var HM = { i:-1, x:0, tw:0, w:0, raf:0, last:0, on:false, speed: HM_SPEED[S.hspeed] || 34 };
 function paintHSpd(){
@@ -2957,25 +2988,21 @@ function paintHSpd(){
     S.hspeed = k; HM.speed = HM_SPEED[k]; save(); paintHSpd(); vib(6);
   });
 })();
+if($("hNext")) $("hNext").addEventListener("click", function(){ hmNext(); vib(6); });
 function hmEls(){ return { win: $("hmarqWin"), t: $("hmarqT") }; }
 function hmRender(i){
   var e = hmEls(); if(!e.t) return;
   var h = HADITH[i % HADITH.length];
-  e.t.innerHTML = "";
-  var body = document.createElement("span");
-  body.textContent = h.t;
-  var sep = document.createElement("span"); sep.className = "hsep"; sep.textContent = "•";
-  var src = document.createElement("span"); src.className = "hsrc";
-  src.textContent = "صحيح البخاري " + ar(h.n);
-  e.t.appendChild(body); e.t.appendChild(sep); e.t.appendChild(src);
-  e.t.style.transform = "translateX(0px)";
-  HM.tw = e.t.getBoundingClientRect().width;
-  HM.w = e.win ? e.win.clientWidth : 0;
-  HM.x = -HM.w;
-  e.t.style.transform = "translateX(" + HM.x + "px)";
+  e.t.textContent = h.t;                       /* the card stands still: nothing scrolls past him */
+  e.t.style.transform = "none";
+  var src = $("hSrcLine");
+  if(src){
+    src.textContent = "رواه " + (h.r || "—") + " · صحيح البخاري · حديث " + ar(h.n);
+  }
 }
 function hmNext(){ HM.i = (HM.i + 1) % HADITH.length; hmRender(HM.i); }
 function hmTick(ts){
+  HM.on = false;                                /* the moving strip is gone */
   if(!HM.on){ HM.raf = 0; return; }
   if(!HM.last) HM.last = ts;
   var dt = Math.min(80, ts - HM.last);
@@ -3042,7 +3069,7 @@ paintRadio();
 /* installable app: the worker keeps the shell on the phone, and every new build takes over on the next
    open with one reload. The script URL carries the build id, so a CDN-cached copy of sw.js (which can
    lag ten minutes behind) is never the file the browser compares against. */
-var BUILD_ID = "2026-12-25-0740";
+var BUILD_ID = "2026-12-25-1300";
 /* the same string drives the worker URL and the version line in Settings, so they can never disagree */
 (function(){
   var el = $("verNum");
@@ -3148,7 +3175,7 @@ function delSaved(rec){
 function redownloadPending(){
   var list = (S.pending || []).slice();
   if(!list.length) return;
-  toast("بننزّل " + ar(list.length) + " سورة...");
+  toast("بننزّل " + arCount(list.length, "سورة واحدة", "سورتين", "سور", "سورة") + "...");
   var i = 0;
   function next(){
     if(i >= list.length){ toast("خلص تنزيل السور المحفوظة"); renderSaved(); return; }
@@ -3205,7 +3232,7 @@ function playSelected(){
   if(!list.length){ toast("اختار سورة الأول"); return; }
   QRQ = list.slice(1).map(function(r){ return r.imp ? { imp:r } : { recI:r.recI, n:r.n, name:r.name }; });
   if(list[0].imp) playFile(list[0], true); else playSaved(list[0], true);
-  toast("بنشغّل " + ar(list.length) + " سورة بالترتيب");
+  toast("بنشغّل " + arCount(list.length, "سورة واحدة", "سورتين", "سور", "سورة") + " بالترتيب");
   SEL.on = false; SEL.keys = {};
   renderSaved();
 }
@@ -3224,7 +3251,7 @@ function delSelected(){
     if(keys.indexOf(savedKeyFor({ recI:QR.rec, n:QR.cur })) >= 0) stopQuran();
     SEL.keys = {}; SEL.on = false;
     renderSaved(); paintAvail();
-    toast("اتحذفت " + ar(n) + " سورة");
+    toast("اتحذفت " + arCount(n, "سورة واحدة", "سورتان", "سور", "سورة"));
   }).catch(function(){ toast("مش قادر أحذف"); });
 }
 function shareSelected(){
@@ -3404,7 +3431,7 @@ function renderSaved(){
       bar.appendChild(all);
     }
     var note = document.createElement("span"); note.className = "svcount";
-    note.textContent = SEL.on ? ("محدد " + ar(selKeys().length) + " من " + ar(live.length)) : (ar(live.length) + " سورة على الموبايل");
+    note.textContent = SEL.on ? ("محدد " + ar(selKeys().length) + " من " + ar(live.length)) : (arCount(live.length, "سورة واحدة على الموبايل", "سورتان على الموبايل", "سور على الموبايل", "سورة على الموبايل"));
     bar.appendChild(note);
     box.appendChild(bar);
 
@@ -3549,14 +3576,14 @@ function renderRecList(){
     } else {
       nm.textContent = name;
     }
-    var sub = document.createElement('span'); sub.className = 'rsub'; sub.textContent = RECITERS[i].m + ' · ' + ar(RECITERS[i].t) + ' سورة';
+    var sub = document.createElement('span'); sub.className = 'rsub'; sub.textContent = RECITERS[i].m + ' · ' + arCount(RECITERS[i].t, 'سورة واحدة', 'سورتان', 'سور', 'سورة');
     mid.appendChild(nm); mid.appendChild(sub);
     var tick = document.createElement('span'); tick.className = 'rtick';
     if(i === QR.rec) tick.innerHTML = ICON_CHECK;
     row.appendChild(av); row.appendChild(mid); row.appendChild(tick);
     box.appendChild(row);
   }
-  $('recCount').textContent = q ? (ar(hits) + ' نتيجة') : (ar(RECITERS.length) + ' شيخ');
+  $('recCount').textContent = q ? arCount(hits, 'نتيجة واحدة', 'نتيجتان', 'نتائج', 'نتيجة') : arCount(RECITERS.length, 'شيخ واحد', 'شيخان', 'شيوخ', 'شيخ');
   $('recClear').style.display = q ? 'flex' : 'none';
   if(!hits){
     var e = document.createElement('div'); e.className = 'rempty';
@@ -3854,9 +3881,9 @@ function fmtHM(mins){
 function fmtDur(mins){
   if(mins < 0) mins = 0;
   var h = Math.floor(mins / 60), m = mins % 60;
-  if(h && m) return ar(h) + " ساعة و" + ar(m) + " دقيقة";
+  if(h && m) return arCount(h, "ساعة", "ساعتان", "ساعات", "ساعة") + " و" + arCount(m, "دقيقة", "دقيقتان", "دقائق", "دقيقة");
   if(h) return ar(h) + " ساعة";
-  return ar(m) + " دقيقة";
+  return arCount(m, "دقيقة", "دقيقتان", "دقائق", "دقيقة");
 }
 function locNow(){
   if(S.loc && typeof S.loc.lat === "number") return S.loc;
@@ -3968,7 +3995,7 @@ function renderPrayer(){
       ? "المواقيت من Aladhan (الهيئة المصرية العامة للمسح) على إحداثيات " + L2.city + "."
       : "المواقيت محسوبة جوه التطبيق بنفس معادلات الهيئة المصرية العامة للمسح (من غير نت).";
     if(PT.src === "api" && PT.diff != null && PT.diff > 1){
-      txt += " الحساب المحلي كان فاصل " + ar(PT.diff) + " دقيقة، والمعروض هو مواقيت Aladhan.";
+      txt += " الحساب المحلي كان فاصل " + arCount(PT.diff, "دقيقة", "دقيقتين", "دقائق", "دقيقة") + "، والمعروض هو مواقيت Aladhan.";
     }
     srcEl.textContent = txt;
   }
@@ -4142,7 +4169,7 @@ function checkReminders(){
         lastRemKey.p = key; saveLastRem();
         bannerText.textContent = "باقي " + ar(lead) + " دقيقة على " + PNAMES[n.key];
         banner.classList.add("show");
-        vib([30, 70, 30]); notify("الباقيات الصالحات", "باقي " + lead + " دقيقة على أذان " + PNAMES[n.key]);
+        vib([30, 70, 30]); notify("الباقيات الصالحات", "باقي " + arCount(lead, "دقيقة", "دقيقتين", "دقائق", "دقيقة") + " على أذان " + PNAMES[n.key]);
       }
     }
   }
@@ -4656,7 +4683,16 @@ function saveOrShareCanvas(canvas, name){
     toast("اتحفظت الصورة في التنزيلات");
   }, "image/png");
 }
+/* nothing counted yet: the report button says why instead of producing an empty card */
+function setReportEnabled(on){
+  var b = $("reportBtn");
+  if(!b) return;
+  b.disabled = !on;
+  b.classList.toggle("off", !on);
+  b.textContent = on ? "طلع التقرير كصورة" : "التقرير هيتفتح بعد أول تسبيحة";
+}
 $("reportBtn").addEventListener("click", function(){
+  if(this.disabled) return;
   vib(8);
   var period = (S.range === "month" || S.range === "year") ? S.range : "week";
   var c = drawReport(period);
