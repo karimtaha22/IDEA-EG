@@ -2,7 +2,7 @@
    CACHE is bumped on every build, and the page registers this file as sw.js?v=<build>, so a copy of
    sw.js held at a CDN edge can never keep an old build in front of the user.
    index.html is network-first: a fresh copy on every open, the cached one only when offline. */
-var CACHE = "tasbih-2026-12-25-1300";
+var CACHE = "tasbih-2026-12-25-1320";
 var ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 self.addEventListener("install", function(e){
