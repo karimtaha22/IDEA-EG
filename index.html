@@ -2998,20 +2998,32 @@ $("rVol").addEventListener("input", function(){
   if(RADIO.a) RADIO.a.volume = RADIO.vol;
 });
 paintRadio();
-/* installable app: the service worker keeps the shell on the phone so it opens offline */
+/* installable app: the worker keeps the shell on the phone, and every new build takes over on the next
+   open with one reload. The script URL carries the build id, so a CDN-cached copy of sw.js (which can
+   lag ten minutes behind) is never the file the browser compares against. */
+var BUILD_ID = "2026-12-25-0652";
 if("serviceWorker" in navigator && /^https?:/.test(location.protocol)){
   var swHadController = !!navigator.serviceWorker.controller;
-  var swReloaded = false;
+  var swReloaded = false, swDone = false;
+  try{ swDone = sessionStorage.getItem("swReload") === BUILD_ID; }catch(e){}
   navigator.serviceWorker.addEventListener("controllerchange", function(){
-    /* a new build took over: one reload is enough, and only if this page was already controlled */
-    if(!swHadController || swReloaded) return;
+    /* a new build took over: one reload, and only for a page that was already controlled */
+    if(!swHadController || swReloaded || swDone) return;
     swReloaded = true;
+    try{ sessionStorage.setItem("swReload", BUILD_ID); }catch(e){}
     location.reload();
   });
-  window.addEventListener("load", function(){
-    navigator.serviceWorker.register("sw.js").then(function(reg){
+  var swRegister = function(){
+    navigator.serviceWorker.register("sw.js?v=" + BUILD_ID, { updateViaCache: "none" }).then(function(reg){
       try{ reg.update(); }catch(e){}
     }).catch(function(){});
+  };
+  window.addEventListener("load", swRegister);
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState !== "visible") return;
+    try{
+      navigator.serviceWorker.getRegistration().then(function(r){ if(r) r.update(); }).catch(function(){});
+    }catch(e){}
   });
 }
 
