@@ -1121,6 +1121,13 @@ body[data-design="b"] .nav .navfab .fab svg{stroke:#0a2b20;stroke-width:2.4;widt
     </div>
     <div class="hint">التصميم والوضع مستقلين: تقدر تختار سبحة نور في الوضع الليلي، أو سبحة في النهاري، وكل حاجة بتتحفظ.</div>
 
+    <div class="h2">تثبيت التطبيق</div>
+    <div class="setrow">
+      <div class="lbl" id="instSetLbl">ثبّت السبحة كتطبيق على شاشتك</div>
+      <button class="mini-btn" id="instSetBtn" type="button">تثبيت</button>
+    </div>
+    <div class="hint" id="instSetHint">بتفتح من غير شريط المتصفح وبتشتغل من غير نت.</div>
+
     <div class="h2">الاهتزاز</div>
     <div class="setrow">
       <div class="lbl">اهتزاز مع كل تسبيحة</div>
@@ -2061,6 +2068,7 @@ function renderSettings(){
   applyTheme();
   updateVibUI();
   renderCustom();
+  try{ paintInstSet(); }catch(e){}
 }
 /* settings opens from the bottom nav */
 $("closeSettings").addEventListener("click", function(){ $("settingsSheet").classList.remove("open"); });
@@ -4398,24 +4406,51 @@ function instStandalone(){
   }catch(e){}
   return false;
 }
+/* the dismissal lasts a week, not forever: a returning visitor can always install */
+var INST_DAYS = 7;
+function instDismissed(){
+  var t = S.instHideAt;
+  if(typeof t !== "number" || !t){
+    if(S.instHide === true){            /* old forever-flag from an earlier build */
+      S.instHide = false; S.instHideAt = Date.now(); save(); t = S.instHideAt;
+    } else return false;
+  }
+  return (Date.now() - t) < INST_DAYS * 86400000;
+}
 function instHideBar(){
   var bar = $("instBar"); if(bar) bar.classList.remove("show");
 }
+function instPlatform(){
+  var ua = navigator.userAgent || "";
+  var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if(ios) return "ios";
+  if(/SamsungBrowser/.test(ua)) return "samsung";
+  if(/Android/.test(ua)) return "android";
+  return "desktop";
+}
+function instHowTo(){
+  var p = instPlatform();
+  if(p === "ios") return "من سفاري: زرار المشاركة تحت، وبعدين «إضافة إلى الشاشة الرئيسية».";
+  if(p === "samsung") return "من متصفح سامسونج: القائمة تحت، ثم «إضافة صفحة إلى» ثم «الشاشة الرئيسية».";
+  if(p === "android") return "من كروم: النقط التلاتة فوق، وبعدين «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».";
+  return "من كروم على الكمبيوتر: أيقونة التثبيت في شريط العنوان، أو القائمة ثم «تثبيت التطبيق».";
+}
 function instShow(kind){
-  if(INST.shown || INST.hidden) return;
-  if(S.instHide) return;
+  if(INST.hidden) return;
+  if(!INST.shown && instDismissed()) return;
   if(instStandalone()) return;
   var bar = $("instBar"); if(!bar) return;
   INST.shown = true;
   var t = $("instTitle"), s = $("instSub"), go = $("instGo");
-  if(kind === "ios"){
-    if(t) t.textContent = "ثبّت السبحة على شاشتك";
-    if(s) s.textContent = "من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية»، وهتفتح زي أي تطبيق من غير شريط المتصفح.";
-    if(go) go.style.display = "none";
-  }else{
+  if(kind === "prompt" && INST.ev){
     if(t) t.textContent = "ثبّت السبحة كتطبيق";
     if(s) s.textContent = "بتفتح من غير شريط المتصفح وبتشتغل من غير نت.";
     if(go) go.style.display = "";
+  }else{
+    /* no install event from the browser: say exactly what this browser asks for */
+    if(t) t.textContent = "ثبّت السبحة على شاشتك";
+    if(s) s.textContent = instHowTo();
+    if(go) go.style.display = "none";
   }
   bar.classList.add("show");
 }
@@ -4423,16 +4458,19 @@ window.addEventListener("hashchange", function(){ try{ giftCheck(); }catch(e){} 
 window.addEventListener("beforeinstallprompt", function(e){
   e.preventDefault();
   INST.ev = e;
+  INST.shown = false;                 /* a bar already showing the how-to wording is upgraded in place */
   instShow("prompt");
+  try{ paintInstSet(); }catch(err){}
 });
 window.addEventListener("appinstalled", function(){
   INST.hidden = true;
-  S.instHide = true; save();
+  S.instHideAt = Date.now(); save();
   instHideBar();
+  try{ paintInstSet(); }catch(e){}
 });
 $("instGo").addEventListener("click", function(){
   var e = INST.ev;
-  if(!e || !e.prompt){ instShow("ios"); return; }
+  if(!e || !e.prompt){ instShow("fallback"); return; }
   try{ e.prompt(); }catch(err){}
   INST.hidden = true;
   if(e.userChoice && e.userChoice.then){
@@ -4446,16 +4484,46 @@ $("instLater").addEventListener("click", function(){
 });
 $("instNever").addEventListener("click", function(){
   INST.hidden = true;
-  S.instHide = true; save();
+  S.instHideAt = Date.now(); save();       /* a week, not forever */
   instHideBar();
   vib(8);
-  toast("تمام، مش هتظهر تاني");
+  toast("تمام، مش هتظهر تاني الأسبوع ده");
 });
+/* a permanent way in, from Settings, whatever the banner did */
+function instBrowserHint(){ return instHowTo(); }
+function paintInstSet(){
+  var lbl = $("instSetLbl"), btn = $("instSetBtn"), hint = $("instSetHint");
+  if(!lbl || !btn || !hint) return;
+  if(instStandalone()){
+    lbl.textContent = "التطبيق متثبت على الجهاز ده";
+    btn.style.display = "none";
+    hint.textContent = "بتفتحه من الشاشة الرئيسية زي أي تطبيق.";
+    return;
+  }
+  btn.style.display = "";
+  lbl.textContent = "ثبّت السبحة كتطبيق على شاشتك";
+  hint.textContent = INST.ev ? "بتفتح من غير شريط المتصفح وبتشتغل من غير نت." : instBrowserHint();
+}
+if($("instSetBtn")){
+  $("instSetBtn").addEventListener("click", function(){
+    vib(8);
+    var e = INST.ev;
+    if(e && e.prompt){
+      try{ e.prompt(); }catch(err){}
+      if(e.userChoice && e.userChoice.then){
+        e.userChoice.then(function(){ INST.ev = null; instHideBar(); paintInstSet(); }).catch(function(){ paintInstSet(); });
+      } else { INST.ev = null; paintInstSet(); }
+      return;
+    }
+    toast(instBrowserHint());
+    paintInstSet();
+  });
+}
 setTimeout(function(){
-  if(INST.ev || INST.shown || INST.hidden || S.instHide || instStandalone()) return;
+  if(INST.ev || INST.shown || INST.hidden || instDismissed() || instStandalone()) return;
   var touch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
   var small = Math.min(window.innerWidth, window.innerHeight) < 820;
-  if(touch && small) instShow("ios");
+  if(touch && small) instShow("fallback");   /* wording picked by the browser, never iOS text on Android */
 }, 3500);
 
 /* ---------- سجل الأثر: a shareable report ---------- */
